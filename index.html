@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Для тебя открытка</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Lobster&family=Marck+Script&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
 :root { --fon: #e9ece8; --oblozhka: #fff; --lenta: #b3263e; --tekst: #26302b; --shrift: Georgia, serif; }
 body {
@@ -47,6 +48,18 @@ body.goroshek { background: radial-gradient(#fff 18%, transparent 20%) 0 0 / 34p
 .chastica { position: fixed; top: -40px; pointer-events: none; z-index: 5; }
 .lepestok { width: 16px; height: 22px; background: #f4a6b8; border-radius: 100% 0 100% 0; }
 .serdechko { color: #e0395a; font-size: 26px; }
+/* Атласная лента и объёмный бант */
+.lenta { top: calc(50% - 16px); height: 32px;
+  background: linear-gradient(rgba(0,0,0,.3), rgba(255,255,255,.4) 28%, rgba(255,255,255,0) 55%, rgba(0,0,0,.3)), var(--lenta);
+  box-shadow: 0 4px 7px #0004; }
+.bant { width: 180px; }
+.bant svg { overflow: visible; filter: drop-shadow(0 5px 4px #0005); }
+
+/* Кнопка повтора */
+.povtor { position: fixed; bottom: 20px; left: calc(50% - 28px); width: 56px; height: 56px; z-index: 10;
+  border-radius: 50%; border: 0; background: #fff; color: #26302b; font-size: 30px;
+  box-shadow: 0 4px 14px #0004; cursor: pointer; }
+.povtor[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -58,16 +71,28 @@ body.goroshek { background: radial-gradient(#fff 18%, transparent 20%) 0 0 / 34p
   <div class="oblozhka">
     <div class="lenta"></div>
     <button class="bant" id="bant" aria-label="Открыть открытку">
-      <svg viewBox="0 0 150 100">
-        <path d="M75 40 C40 0 0 5 10 40 C15 65 50 55 75 40Z"/>
-        <path d="M75 40 C110 0 150 5 140 40 C135 65 100 55 75 40Z"/>
-        <path d="M70 45 L40 95 L55 88 L62 98 L80 45Z"/>
-        <path d="M80 45 L110 95 L95 88 L88 98 L70 45Z"/>
-        <circle cx="75" cy="41" r="11" stroke="#0003" stroke-width="3"/>
+      <svg viewBox="0 0 150 105">
+        <defs>
+          <linearGradient id="blesk" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".45"/>
+            <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+          </linearGradient>
+          <path id="hvost" d="M68 45 C58 65 48 80 32 96 L48 92 L52 105 C66 88 76 68 82 48Z"/>
+          <path id="petlya" d="M72 40 C55 15 15 -5 6 18 C-2 40 10 68 30 66 C45 65 60 52 72 44Z"/>
+        </defs>
+        <use href="#hvost"/><use href="#hvost" fill="url(#blesk)"/>
+        <g transform="translate(150 0) scale(-1 1)"><use href="#hvost"/><use href="#hvost" fill="url(#blesk)"/></g>
+        <use href="#petlya"/><use href="#petlya" fill="url(#blesk)"/>
+        <g transform="translate(150 0) scale(-1 1)"><use href="#petlya"/><use href="#petlya" fill="url(#blesk)"/></g>
+        <path fill="#000" opacity=".3" d="M68 40 C50 25 25 18 22 30 C25 45 48 47 68 44Z M82 40 C100 25 125 18 128 30 C125 45 102 47 82 44Z"/>
+        <rect x="62" y="29" width="26" height="27" rx="9"/>
+        <rect x="62" y="29" width="26" height="27" rx="9" fill="url(#blesk)"/>
       </svg>
     </button>
   </div>
 </div>
+<button class="povtor" id="povtor" aria-label="Повторить" hidden>↻</button>
 <script>
 const dannye = new URLSearchParams(location.hash.slice(1));
 const otkrytka = document.getElementById('otkrytka');
@@ -89,7 +114,15 @@ if (dannye.has('z')) document.getElementById('zagolovok').textContent = dannye.g
 if (dannye.has('p')) document.getElementById('pozhelanie').textContent = dannye.get('p');
 if (dannye.has('c')) stil.setProperty('--lenta', dannye.get('c'));
 if (dannye.get('f')) otkrytka.classList.add(dannye.get('f'));
-if (dannye.get('bg')) document.body.classList.add(dannye.get('bg'));
+if (dannye.get('bg') === 'svoy') document.body.style.background = dannye.get('bgc');
+else if (dannye.get('bg')) document.body.classList.add(dannye.get('bg'));
+
+// Шрифт заголовка
+const shrifty = {
+  georgia: 'Georgia, serif', arial: 'Arial, sans-serif', playfair: '"Playfair Display", serif',
+  caveat: 'Caveat, cursive', marck: '"Marck Script", cursive', lobster: 'Lobster, cursive'
+};
+if (shrifty[dannye.get('tf')]) document.getElementById('zagolovok').style.fontFamily = shrifty[dannye.get('tf')];
 
 function posypat(vid) {
   for (let i = 0; i < 45; i++) {
@@ -106,10 +139,25 @@ function posypat(vid) {
   }
 }
 
-document.getElementById('bant').addEventListener('click', function () {
+const povtor = document.getElementById('povtor');
+let taimery = [];
+
+function otkryt() {
   otkrytka.classList.add('otkryto');
   const vid = dannye.get('e');
-  if (vid === 'lepestok' || vid === 'serdechko') setTimeout(() => posypat(vid), 900);
+  if (vid === 'lepestok' || vid === 'serdechko') taimery.push(setTimeout(() => posypat(vid), 900));
+  taimery.push(setTimeout(() => povtor.hidden = false, 2200));
+}
+document.getElementById('bant').addEventListener('click', otkryt);
+
+// Повтор: закрываем открытку и открываем заново
+povtor.addEventListener('click', function () {
+  taimery.forEach(clearTimeout);
+  taimery = [];
+  povtor.hidden = true;
+  document.querySelectorAll('.chastica').forEach(ch => ch.remove());
+  otkrytka.classList.remove('otkryto');
+  taimery.push(setTimeout(otkryt, 2300));
 });
 </script>
 </body>
