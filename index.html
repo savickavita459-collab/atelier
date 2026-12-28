@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Для тебя открытка</title>
 
-<style>
+
+  <style>
 /* ===== НАСТРОЙКИ: меняй цвета здесь ===== */
 :root {
   --fon: #e9ece8;      /* фон страницы */
@@ -53,6 +54,14 @@ body {
 .otkryto .bant    { transform: translate(-50%, 60%) scale(1.3); opacity: 0; pointer-events: none; }
 .otkryto .lenta   { transform: scaleX(0); opacity: 0; }
 .otkryto .oblozhka { transform: rotateY(-160deg); }
+
+.kvadrat, .krug, .serdce { aspect-ratio: 1; }
+.krug div.vnutri, .krug div.oblozhka { border-radius: 50%; overflow: hidden; }
+.serdce div.vnutri, .serdce div.oblozhka {
+  clip-path: polygon(50% 100%, 10% 62%, 0 40%, 0 22%, 10% 8%, 25% 2%, 40% 7%,
+    50% 20%, 60% 7%, 75% 2%, 90% 8%, 100% 22%, 100% 40%, 90% 62%);
+}
+.krug div.vnutri, .serdce div.vnutri { padding: 48px; font-size: 14px; }
 </style>
 </head>
 
@@ -90,6 +99,7 @@ body {
   document.getElementById('bant').addEventListener('click', function () {
     document.getElementById('otkrytka').classList.add('otkryto');
   });
+if (dannye.has('f')) document.getElementById('otkrytka').classList.add(dannye.get('f'));
 </script>
 </body>
 </html>
