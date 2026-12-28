@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Для тебя открытка</title>
+
+<style>
+/* ===== НАСТРОЙКИ: меняй цвета здесь ===== */
+:root {
+  --fon: #e9ece8;      /* фон страницы */
+  --oblozhka: #ffffff; /* обложка открытки */
+  --lenta: #b3263e;    /* лента и бант */
+  --tekst: #26302b;    /* цвет текста */
+}
+
+/* ===== Дальше оформление ===== */
+body {
+  margin: 0; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--fon); color: var(--tekst);
+  font-family: Georgia, serif; text-align: center; overflow-wrap: anywhere;
+}
+.otkrytka {
+  position: relative; width: min(80vw, 320px); aspect-ratio: 3 / 4;
+  perspective: 1200px;
+}
+.vnutri, .oblozhka {
+  position: absolute; inset: 0; box-shadow: 0 10px 30px #0002;
+}
+.vnutri {
+  background: #fff; padding: 24px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.oblozhka {
+  background: var(--oblozhka);
+  transform-origin: left;                      /* открывается как книга */
+  transition: transform 1.4s ease 0.6s;        /* ждёт, пока уйдёт бант */
+  backface-visibility: hidden;
+}
+.lenta {
+  position: absolute; left: 0; right: 0; top: calc(50% - 11px); height: 22px;
+  background: var(--lenta); transition: transform 0.6s, opacity 0.6s;
+}
+.bant {
+  position: absolute; left: 50%; top: 50%; width: 150px;
+  transform: translate(-50%, -40%); transition: transform 0.6s, opacity 0.6s;
+  background: none; border: 0; padding: 0; cursor: pointer;
+}
+.bant svg { width: 100%; fill: var(--lenta); }
+
+/* Что происходит после нажатия */
+.otkryto .bant    { transform: translate(-50%, 60%) scale(1.3); opacity: 0; pointer-events: none; }
+.otkryto .lenta   { transform: scaleX(0); opacity: 0; }
+.otkryto .oblozhka { transform: rotateY(-160deg); }
+</style>
+</head>
+
+<body>
+<div class="otkrytka" id="otkrytka">
+
+  <!-- ===== ТЕКСТ ОТКРЫТКИ: меняй здесь ===== -->
+  <div class="vnutri">
+    <h1 id="zagolovok">С днём рождения!</h1>
+    <p id="pozhelanie">Пусть этот год подарит много радости.</p>
+  </div>
+
+  <div class="oblozhka">
+    <div class="lenta"></div>
+    <button class="bant" id="bant" aria-label="Открыть открытку">
+      <svg viewBox="0 0 150 100">
+        <path d="M75 40 C40 0 0 5 10 40 C15 65 50 55 75 40Z"/>
+        <path d="M75 40 C110 0 150 5 140 40 C135 65 100 55 75 40Z"/>
+        <path d="M70 45 L40 95 L55 88 L62 98 L80 45Z"/>
+        <path d="M80 45 L110 95 L95 88 L88 98 L70 45Z"/>
+        <circle cx="75" cy="41" r="11" stroke="#0003" stroke-width="3"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  // Читаем из ссылки то, что ты написала в студии (всё после знака #)
+  const dannye = new URLSearchParams(location.hash.slice(1));
+  if (dannye.has('z')) document.getElementById('zagolovok').textContent = dannye.get('z');
+  if (dannye.has('p')) document.getElementById('pozhelanie').textContent = dannye.get('p');
+  if (dannye.has('c')) document.documentElement.style.setProperty('--lenta', dannye.get('c'));
+
+  // Когда нажимают на бант, открытке добавляется метка "otkryto"
+  document.getElementById('bant').addEventListener('click', function () {
+    document.getElementById('otkrytka').classList.add('otkryto');
+  });
+</script>
+</body>
+</html>

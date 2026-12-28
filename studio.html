@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier: моя студия</title>
+<style>
+  body { font-family: Georgia, serif; background: #e9ece8; color: #26302b;
+         max-width: 420px; margin: 0 auto; padding: 24px; }
+  label { display: block; margin-top: 16px; }
+  input, textarea, button { width: 100%; box-sizing: border-box; padding: 10px;
+         margin-top: 4px; font: inherit; }
+  button { margin-top: 20px; background: #26302b; color: #fff; border: 0; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>Моя студия</h1>
+
+  <label>Адрес страницы с открыткой
+    <input id="adres" value="index.html"></label>
+  <label>Заголовок
+    <input id="z" value="С днём рождения!"></label>
+  <label>Пожелание
+    <textarea id="p" rows="3">Пусть этот год подарит много радости.</textarea></label>
+  <label>Цвет ленты
+    <input id="c" type="color" value="#b3263e"></label>
+
+  <button id="sozdat">Создать ссылку</button>
+
+  <label>Готовая ссылка
+    <textarea id="ssylka" rows="4" readonly></textarea></label>
+  <p><a id="proverit" target="_blank"></a></p>
+
+<script>
+  const pole = id => document.getElementById(id);
+
+  pole('sozdat').addEventListener('click', function () {
+    // Упаковываем текст и цвет, чтобы их можно было положить в ссылку
+    const dannye = new URLSearchParams({
+      z: pole('z').value,
+      p: pole('p').value,
+      c: pole('c').value
+    });
+    const ssylka = pole('adres').value.trim() + '#' + dannye;
+    pole('ssylka').value = ssylka;
+    pole('proverit').href = ssylka;
+    pole('proverit').textContent = 'Посмотреть открытку';
+  });
+</script>
+</body>
+</html>
