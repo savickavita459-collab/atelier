@@ -74,7 +74,29 @@
     <select id="e">
       <option value="lepestok">Лепестки</option>
       <option value="serdechko">Сердечки</option>
+      <option value="konfetti">Конфетти</option>
+      <option value="cifry">Гелевые цифры</option>
       <option value="">Ничего</option>
+    </select></label>
+
+  <label>Цифра для шариков
+    <input id="n" type="number" min="0" max="999" value="18"></label>
+  <label>Цвет шариков-цифр
+    <input id="nc" type="color" value="#e3b23c"></label>
+  <label>Декор на открытке
+    <select id="d">
+      <option value="">Без декора</option>
+      <option value="cvety">Цветы</option>
+      <option value="shary">Воздушные шары</option>
+      <option value="zvezdy">Звёзды</option>
+    </select></label>
+  <label>Музыка
+    <select id="m">
+      <option value="">Без музыки</option>
+      <option value="birthday">Happy Birthday</option>
+      <option value="svadba">Свадебный марш (Вагнер)</option>
+      <option value="romantika">Романтика («К Элизе»)</option>
+      <option value="prazdnik">Праздничная (Jingle Bells)</option>
     </select></label>
 
   <button id="sozdat">Создать ссылку</button>
@@ -110,10 +132,23 @@
   pole('tf').addEventListener('change', pokazatShrifty);
   pole('pf').addEventListener('change', pokazatShrifty);
 
+  // Стиль сразу подбирает декор и музыку
+  pole('s').addEventListener('change', function () {
+    const nabor = { rozhdenie: ['shary', 'birthday'], svadba: ['cvety', 'svadba'], romantika: ['cvety', 'romantika'] }[this.value] || ['', ''];
+    pole('d').value = nabor[0];
+    pole('m').value = nabor[1];
+  });
+
   pole('sozdat').addEventListener('click', function () {
-    const dannye = new URLSearchParams();
-    for (const id of ['z', 'p', 'c', 'f', 's', 'bg', 'bgc', 'tf', 'pf', 'e']) dannye.set(id, pole(id).value);
-    const ssylka = pole('adres').value.trim() + '#' + dannye;
+    const dannye = {};
+    for (const id of ['z', 'p', 'c', 'f', 's', 'bg', 'bgc', 'tf', 'pf', 'e', 'n', 'nc', 'd', 'm'])
+      if (pole(id).value) dannye[id] = pole(id).value;
+    if (dannye.bg !== 'svoy') delete dannye.bgc;
+    if (dannye.e !== 'cifry') { delete dannye.n; delete dannye.nc; }
+    // Упаковываем настройки компактно, чтобы ссылка была короче
+    const baity = new TextEncoder().encode(JSON.stringify(dannye));
+    const kod = btoa(String.fromCharCode(...baity)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const ssylka = pole('adres').value.trim() + '#k=' + kod;
     pole('ssylka').value = ssylka;
     pole('proverit').href = ssylka;
     pole('proverit').textContent = 'Посмотреть открытку';
