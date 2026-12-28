@@ -69,6 +69,8 @@ body.goroshek { background: radial-gradient(#fff 18%, transparent 20%) 0 0 / 34p
 .konfetti { width: 9px; height: 15px; }
 .cifry { font: 800 38px "Baloo 2", "Arial Rounded MT Bold", Arial, sans-serif; color: transparent;
   -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 3px 2px #0005); }
+/* Текст и декор внутри не выходят поверх обложки */
+.vnutri { isolation: isolate; }
 </style>
 </head>
 <body>
@@ -145,6 +147,17 @@ if (shrifty[pf]) {
   const tekst = document.getElementById('pozhelanie');
   tekst.style.fontFamily = shrifty[pf];
   if (pf === 'caveat' || pf === 'marck') tekst.style.fontSize = '1.3em';
+}
+
+// ===== Свой цвет открытки =====
+if (dannye.get('ob')) stil.setProperty('--oblozhka', dannye.get('ob'));
+const vn = dannye.get('vn');
+if (vn) {
+  const vnutri = document.querySelector('.vnutri');
+  vnutri.style.background = vn;
+  // На тёмном фоне делаем текст белым, чтобы он читался
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(vn.slice(i, i + 2), 16));
+  if (r * 0.3 + g * 0.6 + b * 0.1 < 130) vnutri.style.color = '#fff';
 }
 
 // ===== Декор спереди и внутри =====

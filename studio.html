@@ -49,6 +49,10 @@
       <option value="marck">Каллиграфия (Marck Script)</option>
       <option value="lobster">Праздничный (Lobster)</option>
     </select></label>
+  <label>Цвет обложки
+    <input id="ob" type="color" value="#ffffff"></label>
+  <label>Цвет открытки внутри
+    <input id="vn" type="color" value="#ffffff"></label>
   <label>Цвет ленты
     <input id="c" type="color" value="#b3263e"></label>
   <label>Форма
@@ -132,6 +136,12 @@
   pole('tf').addEventListener('change', pokazatShrifty);
   pole('pf').addEventListener('change', pokazatShrifty);
 
+  // Запоминаем выбранный цвет; новый стиль возвращает свои цвета
+  for (const id of ['ob', 'vn']) pole(id).addEventListener('input', () => pole(id).dataset.vybran = 'da');
+  pole('s').addEventListener('change', function () {
+    for (const id of ['ob', 'vn']) { delete pole(id).dataset.vybran; pole(id).value = '#ffffff'; }
+  });
+
   // Стиль сразу подбирает декор и музыку
   pole('s').addEventListener('change', function () {
     const nabor = { rozhdenie: ['shary', 'birthday'], svadba: ['cvety', 'svadba'], romantika: ['cvety', 'romantika'] }[this.value] || ['', ''];
@@ -141,8 +151,10 @@
 
   pole('sozdat').addEventListener('click', function () {
     const dannye = {};
-    for (const id of ['z', 'p', 'c', 'f', 's', 'bg', 'bgc', 'tf', 'pf', 'e', 'n', 'nc', 'd', 'm'])
+    for (const id of ['z', 'p', 'c', 'f', 's', 'bg', 'bgc', 'tf', 'pf', 'e', 'n', 'nc', 'd', 'm', 'ob', 'vn'])
       if (pole(id).value) dannye[id] = pole(id).value;
+    // Цвета открытки берём, только если ты их выбирала сама
+    for (const id of ['ob', 'vn']) if (!pole(id).dataset.vybran) delete dannye[id];
     if (dannye.bg !== 'svoy') delete dannye.bgc;
     if (dannye.e !== 'cifry') { delete dannye.n; delete dannye.nc; }
     // Упаковываем настройки компактно, чтобы ссылка была короче
