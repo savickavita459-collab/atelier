@@ -25,6 +25,13 @@
   <label>Цвет ленты
     <input id="c" type="color" value="#b3263e"></label>
 
+  <label>Форма
+  <select id="f" style="width:100%; padding:10px">
+    <option value="pryamaya">Прямоугольник</option>
+    <option value="kvadrat">Квадрат</option>
+    <option value="krug">Круг</option>
+    <option value="serdce">Сердце</option>
+  </select></label>
   <button id="sozdat">Создать ссылку</button>
 
   <label>Готовая ссылка
@@ -39,7 +46,8 @@
     const dannye = new URLSearchParams({
       z: pole('z').value,
       p: pole('p').value,
-      c: pole('c').value
+      c: pole('c').value,
+      f: pole('f').value
     });
     const ssylka = pole('adres').value.trim() + '#' + dannye;
     pole('ssylka').value = ssylka;
