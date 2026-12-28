@@ -39,6 +39,16 @@
     </select></label>
   <label>Пожелание
     <textarea id="p" rows="3">Пусть этот год подарит много радости.</textarea></label>
+  <label>Шрифт пожелания
+    <select id="pf">
+      <option value="">Как у заголовка</option>
+      <option value="georgia">Классический (Georgia)</option>
+      <option value="arial">Простой (Arial)</option>
+      <option value="playfair">Элегантный (Playfair)</option>
+      <option value="caveat">От руки (Caveat)</option>
+      <option value="marck">Каллиграфия (Marck Script)</option>
+      <option value="lobster">Праздничный (Lobster)</option>
+    </select></label>
   <label>Цвет ленты
     <input id="c" type="color" value="#b3263e"></label>
   <label>Форма
@@ -93,18 +103,26 @@
   // Заголовок в студии сразу показывается выбранным шрифтом
   const shrifty = { georgia: 'Georgia', arial: 'Arial', playfair: 'Playfair Display',
     caveat: 'Caveat', marck: 'Marck Script', lobster: 'Lobster' };
-  pole('tf').addEventListener('change', function () {
-    pole('z').style.fontFamily = shrifty[this.value] || '';
-  });
+  function pokazatShrifty() {
+    pole('z').style.fontFamily = shrifty[pole('tf').value] || '';
+    pole('p').style.fontFamily = shrifty[pole('pf').value || pole('tf').value] || '';
+  }
+  pole('tf').addEventListener('change', pokazatShrifty);
+  pole('pf').addEventListener('change', pokazatShrifty);
 
   pole('sozdat').addEventListener('click', function () {
     const dannye = new URLSearchParams();
-    for (const id of ['z', 'p', 'c', 'f', 's', 'bg', 'bgc', 'tf', 'e']) dannye.set(id, pole(id).value);
+    for (const id of ['z', 'p', 'c', 'f', 's', 'bg', 'bgc', 'tf', 'pf', 'e']) dannye.set(id, pole(id).value);
     const ssylka = pole('adres').value.trim() + '#' + dannye;
     pole('ssylka').value = ssylka;
     pole('proverit').href = ssylka;
     pole('proverit').textContent = 'Посмотреть открытку';
   });
+
+  // Если ссылка уже создана, она обновляется после каждого изменения
+  function obnovit() { if (pole('ssylka').value) pole('sozdat').click(); }
+  document.body.addEventListener('input', obnovit);
+  document.body.addEventListener('change', obnovit);
 </script>
 </body>
 </html>

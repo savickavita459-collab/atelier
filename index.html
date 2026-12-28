@@ -124,6 +124,14 @@ const shrifty = {
 };
 if (shrifty[dannye.get('tf')]) document.getElementById('zagolovok').style.fontFamily = shrifty[dannye.get('tf')];
 
+// Шрифт пожелания: если не выбран отдельно, берём как у заголовка
+const pf = dannye.get('pf') || dannye.get('tf');
+if (shrifty[pf]) {
+  const tekst = document.getElementById('pozhelanie');
+  tekst.style.fontFamily = shrifty[pf];
+  if (pf === 'caveat' || pf === 'marck') tekst.style.fontSize = '1.3em';
+}
+
 function posypat(vid) {
   for (let i = 0; i < 45; i++) {
     const ch = document.createElement('div');
