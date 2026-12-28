@@ -4,57 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Для тебя открытка</title>
-
-
-  <style>
-/* ===== НАСТРОЙКИ: меняй цвета здесь ===== */
-:root {
-  --fon: #e9ece8;      /* фон страницы */
-  --oblozhka: #ffffff; /* обложка открытки */
-  --lenta: #b3263e;    /* лента и бант */
-  --tekst: #26302b;    /* цвет текста */
-}
-
-/* ===== Дальше оформление ===== */
+<style>
+:root { --fon: #e9ece8; --oblozhka: #fff; --lenta: #b3263e; --tekst: #26302b; --shrift: Georgia, serif; }
 body {
-  margin: 0; min-height: 100vh;
+  margin: 0; min-height: 100vh; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   background: var(--fon); color: var(--tekst);
-  font-family: Georgia, serif; text-align: center; overflow-wrap: anywhere;
+  font-family: var(--shrift); text-align: center; overflow-wrap: anywhere;
 }
-.otkrytka {
-  position: relative; width: min(80vw, 320px); aspect-ratio: 3 / 4;
-  perspective: 1200px;
-}
-.vnutri, .oblozhka {
-  position: absolute; inset: 0; box-shadow: 0 10px 30px #0002;
-}
-.vnutri {
-  background: #fff; padding: 24px; box-sizing: border-box;
-  display: flex; flex-direction: column; justify-content: center;
-}
-.oblozhka {
-  background: var(--oblozhka);
-  transform-origin: left;                      /* открывается как книга */
-  transition: transform 1.4s ease 0.6s;        /* ждёт, пока уйдёт бант */
-  backface-visibility: hidden;
-}
-.lenta {
-  position: absolute; left: 0; right: 0; top: calc(50% - 11px); height: 22px;
-  background: var(--lenta); transition: transform 0.6s, opacity 0.6s;
-}
-.bant {
-  position: absolute; left: 50%; top: 50%; width: 150px;
-  transform: translate(-50%, -40%); transition: transform 0.6s, opacity 0.6s;
-  background: none; border: 0; padding: 0; cursor: pointer;
-}
-.bant svg { width: 100%; fill: var(--lenta); }
+/* Фоны под открыткой */
+body.rassvet { background: linear-gradient(160deg, #ffd9c7, #f6b8cf, #c9c2f0); }
+body.nebo    { background: linear-gradient(#bfe0f5, #f4fbff); }
+body.noch    { background: radial-gradient(circle at 50% 35%, #3b4a7a, #111a33); }
+body.sad     { background: linear-gradient(160deg, #cfe3c8, #8fb39a); }
+body.goroshek { background: radial-gradient(#fff 18%, transparent 20%) 0 0 / 34px 34px, #f3c9cf; }
 
-/* Что происходит после нажатия */
-.otkryto .bant    { transform: translate(-50%, 60%) scale(1.3); opacity: 0; pointer-events: none; }
-.otkryto .lenta   { transform: scaleX(0); opacity: 0; }
+.otkrytka { position: relative; width: min(80vw, 320px); aspect-ratio: 3 / 4; perspective: 1200px; }
+.vnutri, .oblozhka { position: absolute; inset: 0; box-shadow: 0 10px 30px #0003; }
+.vnutri { background: #fff; padding: 24px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; }
+.oblozhka { background: var(--oblozhka); transform-origin: left;
+  transition: transform 1.4s ease 0.6s; backface-visibility: hidden; }
+.lenta { position: absolute; left: 0; right: 0; top: calc(50% - 11px); height: 22px;
+  background: var(--lenta); transition: transform 0.6s, opacity 0.6s; }
+.bant { position: absolute; left: 50%; top: 50%; width: 150px; transform: translate(-50%, -40%);
+  transition: transform 0.6s, opacity 0.6s; background: none; border: 0; padding: 0; cursor: pointer; }
+.bant svg { width: 100%; fill: var(--lenta); }
+.otkryto .bant { transform: translate(-50%, 60%) scale(1.3); opacity: 0; pointer-events: none; }
+.otkryto .lenta { transform: scaleX(0); opacity: 0; }
 .otkryto .oblozhka { transform: rotateY(-160deg); }
 
+/* Формы */
 .kvadrat, .krug, .serdce { aspect-ratio: 1; }
 .krug div.vnutri, .krug div.oblozhka { border-radius: 50%; overflow: hidden; }
 .serdce div.vnutri, .serdce div.oblozhka {
@@ -62,18 +42,19 @@ body {
     50% 20%, 60% 7%, 75% 2%, 90% 8%, 100% 22%, 100% 40%, 90% 62%);
 }
 .krug div.vnutri, .serdce div.vnutri { padding: 48px; font-size: 14px; }
+
+/* Летящие лепестки и сердечки */
+.chastica { position: fixed; top: -40px; pointer-events: none; z-index: 5; }
+.lepestok { width: 16px; height: 22px; background: #f4a6b8; border-radius: 100% 0 100% 0; }
+.serdechko { color: #e0395a; font-size: 26px; }
 </style>
 </head>
-
 <body>
 <div class="otkrytka" id="otkrytka">
-
-  <!-- ===== ТЕКСТ ОТКРЫТКИ: меняй здесь ===== -->
   <div class="vnutri">
     <h1 id="zagolovok">С днём рождения!</h1>
     <p id="pozhelanie">Пусть этот год подарит много радости.</p>
   </div>
-
   <div class="oblozhka">
     <div class="lenta"></div>
     <button class="bant" id="bant" aria-label="Открыть открытку">
@@ -87,19 +68,49 @@ body {
     </button>
   </div>
 </div>
-
 <script>
-  // Читаем из ссылки то, что ты написала в студии (всё после знака #)
-  const dannye = new URLSearchParams(location.hash.slice(1));
-  if (dannye.has('z')) document.getElementById('zagolovok').textContent = dannye.get('z');
-  if (dannye.has('p')) document.getElementById('pozhelanie').textContent = dannye.get('p');
-  if (dannye.has('c')) document.documentElement.style.setProperty('--lenta', dannye.get('c'));
+const dannye = new URLSearchParams(location.hash.slice(1));
+const otkrytka = document.getElementById('otkrytka');
+const stil = document.documentElement.style;
 
-  // Когда нажимают на бант, открытке добавляется метка "otkryto"
-  document.getElementById('bant').addEventListener('click', function () {
-    document.getElementById('otkrytka').classList.add('otkryto');
-  });
-if (dannye.has('f')) document.getElementById('otkrytka').classList.add(dannye.get('f'));
+// Готовые стили: обложка, цвет текста, шрифт
+const stili = {
+  rozhdenie: ['#fff4d6', '#4a2d5c', '"Trebuchet MS", sans-serif'],
+  svadba:    ['#fbf8f2', '#6b5a3a', '"Palatino Linotype", Palatino, serif'],
+  romantika: ['#ffe4e8', '#7a1f3d', 'Georgia, serif']
+};
+const vybran = stili[dannye.get('s')];
+if (vybran) {
+  stil.setProperty('--oblozhka', vybran[0]);
+  stil.setProperty('--tekst', vybran[1]);
+  stil.setProperty('--shrift', vybran[2]);
+}
+if (dannye.has('z')) document.getElementById('zagolovok').textContent = dannye.get('z');
+if (dannye.has('p')) document.getElementById('pozhelanie').textContent = dannye.get('p');
+if (dannye.has('c')) stil.setProperty('--lenta', dannye.get('c'));
+if (dannye.get('f')) otkrytka.classList.add(dannye.get('f'));
+if (dannye.get('bg')) document.body.classList.add(dannye.get('bg'));
+
+function posypat(vid) {
+  for (let i = 0; i < 45; i++) {
+    const ch = document.createElement('div');
+    ch.className = 'chastica ' + vid;
+    if (vid === 'serdechko') ch.textContent = '♥';
+    ch.style.left = Math.random() * 95 + 'vw';
+    document.body.appendChild(ch);
+    ch.animate(
+      [{ transform: 'translate(0, 0) rotate(0deg)' },
+       { transform: `translate(${Math.random() * 120 - 60}px, 112vh) rotate(${Math.random() * 720}deg)` }],
+      { duration: 3500 + Math.random() * 3000, delay: Math.random() * 1500, fill: 'backwards' }
+    ).onfinish = () => ch.remove();
+  }
+}
+
+document.getElementById('bant').addEventListener('click', function () {
+  otkrytka.classList.add('otkryto');
+  const vid = dannye.get('e');
+  if (vid === 'lepestok' || vid === 'serdechko') setTimeout(() => posypat(vid), 900);
+});
 </script>
 </body>
 </html>

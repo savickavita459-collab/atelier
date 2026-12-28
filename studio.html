@@ -8,32 +8,52 @@
   body { font-family: Georgia, serif; background: #e9ece8; color: #26302b;
          max-width: 420px; margin: 0 auto; padding: 24px; }
   label { display: block; margin-top: 16px; }
-  input, textarea, button { width: 100%; box-sizing: border-box; padding: 10px;
+  input, textarea, select, button { width: 100%; box-sizing: border-box; padding: 10px;
          margin-top: 4px; font: inherit; }
   button { margin-top: 20px; background: #26302b; color: #fff; border: 0; cursor: pointer; }
 </style>
 </head>
 <body>
   <h1>Моя студия</h1>
-
   <label>Адрес страницы с открыткой
-    <input id="adres" value="index.html"></label>
+    <input id="adres" value="https://savickavita459-collab.github.io/atelier/"></label>
+  <label>Готовый стиль
+    <select id="s">
+      <option value="">Классика</option>
+      <option value="rozhdenie">День рождения</option>
+      <option value="svadba">Свадьба</option>
+      <option value="romantika">Романтика</option>
+    </select></label>
   <label>Заголовок
     <input id="z" value="С днём рождения!"></label>
   <label>Пожелание
     <textarea id="p" rows="3">Пусть этот год подарит много радости.</textarea></label>
   <label>Цвет ленты
     <input id="c" type="color" value="#b3263e"></label>
-
   <label>Форма
-  <select id="f" style="width:100%; padding:10px">
-    <option value="pryamaya">Прямоугольник</option>
-    <option value="kvadrat">Квадрат</option>
-    <option value="krug">Круг</option>
-    <option value="serdce">Сердце</option>
-  </select></label>
-  <button id="sozdat">Создать ссылку</button>
+    <select id="f">
+      <option value="pryamaya">Прямоугольник</option>
+      <option value="kvadrat">Квадрат</option>
+      <option value="krug">Круг</option>
+      <option value="serdce">Сердце</option>
+    </select></label>
+  <label>Фон под открыткой
+    <select id="bg">
+      <option value="">Спокойный серо-зелёный</option>
+      <option value="rassvet">Рассвет</option>
+      <option value="nebo">Небо</option>
+      <option value="noch">Ночь</option>
+      <option value="sad">Сад</option>
+      <option value="goroshek">Розовый в горошек</option>
+    </select></label>
+  <label>Что летит при открытии
+    <select id="e">
+      <option value="lepestok">Лепестки</option>
+      <option value="serdechko">Сердечки</option>
+      <option value="">Ничего</option>
+    </select></label>
 
+  <button id="sozdat">Создать ссылку</button>
   <label>Готовая ссылка
     <textarea id="ssylka" rows="4" readonly></textarea></label>
   <p><a id="proverit" target="_blank"></a></p>
@@ -41,14 +61,21 @@
 <script>
   const pole = id => document.getElementById(id);
 
+  // Стиль подставляет подходящий цвет ленты и заголовок (их можно поменять)
+  const stili = {
+    '':        ['#b3263e', 'С праздником!'],
+    rozhdenie: ['#7b4fb3', 'С днём рождения!'],
+    svadba:    ['#c9a24b', 'С днём свадьбы!'],
+    romantika: ['#c2185b', 'С любовью']
+  };
+  pole('s').addEventListener('change', function () {
+    pole('c').value = stili[this.value][0];
+    pole('z').value = stili[this.value][1];
+  });
+
   pole('sozdat').addEventListener('click', function () {
-    // Упаковываем текст и цвет, чтобы их можно было положить в ссылку
-    const dannye = new URLSearchParams({
-      z: pole('z').value,
-      p: pole('p').value,
-      c: pole('c').value,
-      f: pole('f').value
-    });
+    const dannye = new URLSearchParams();
+    for (const id of ['z', 'p', 'c', 'f', 's', 'bg', 'e']) dannye.set(id, pole(id).value);
     const ssylka = pole('adres').value.trim() + '#' + dannye;
     pole('ssylka').value = ssylka;
     pole('proverit').href = ssylka;
