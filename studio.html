@@ -30,9 +30,9 @@ iframe { width: 100%; height: 100%; border: 0; }
 <body>
 <main>
   <h1>ATELIER</h1>
-  <nav><button class="on">Стиль</button><button>Текст</button><button>Декор</button><button>Фото</button><button>Эффекты</button></nav>
+  <nav><button class="on">Стиль</button><button>Текст</button><button>Декор</button><button>Фото</button><button>Эффекты</button><button>Сюрпризы</button></nav>
   <section class="on">
-    <label class="shir">Готовый стиль<select id="s" data-o=":Классика|rozhdenie:День рождения|svadba:Свадьба|romantika:Романтика|novyi:Новый год"></select></label>
+    <label class="shir">Готовый стиль<select id="s" data-o=":Классика|rozhdenie:День рождения|svadba:Свадьба|romantika:Романтика|novyi:Новый год|lux:Чёрное с золотом|vesna:Весна|pastel:Пастель"></select></label>
     <label class="shir">Картинка на обложке<select id="k" data-o=":Без картинки|zima:Зимний пейзаж|prazdnik:День рождения|svadba:Свадебная с кольцами|cvety:Цветы|detskaya:Детская с радугой"></select></label>
     <label class="shir">Высота банта<input id="by" type="range" min="15" max="85" value="50"></label>
     <label>Обложка<input id="ob" type="color" value="#ffffff" data-svoy></label>
@@ -43,6 +43,7 @@ iframe { width: 100%; height: 100%; border: 0; }
     <label>Свой цвет фона<input id="bgc" type="color" value="#d8c7f0"></label>
   </section>
   <section>
+    <label class="shir">Готовое поздравление<select id="gotovoe" data-o=":— выбрать —|0:День рождения|1:Dzimšanas diena|2:Новый год|3:Jaunais gads|4:Свадьба|5:Kāzas"></select></label>
     <label class="shir">Заголовок<input id="z" value="С днём рождения!"></label>
     <label>Шрифт заголовка<select id="tf" class="shrift"></select></label>
     <label>Его цвет<input id="tc" type="color" value="#26302b" data-svoy></label>
@@ -53,7 +54,7 @@ iframe { width: 100%; height: 100%; border: 0; }
     <button type="button" class="shir knop" id="centr">Вернуть текст в центр</button>
   </section>
   <section>
-    <label class="shir">Что летит при открытии<select id="e" data-o="lepestok:Лепестки|serdechko:Сердечки|konfetti:Конфетти|cifry:Гелевые цифры|sneg:Снег|:Ничего"></select></label>
+    <label class="shir">Что летит при открытии<select id="e" data-o="lepestok:Лепестки|serdechko:Сердечки|konfetti:Конфетти|cifry:Гелевые цифры|sneg:Снег|zvezdochka:Звёзды|puzyr:Мыльные пузыри|listik:Осенние листья|:Ничего"></select></label>
     <label>Цифра<input id="n" type="number" min="0" max="9999" value="18"></label>
     <label>Цвет цифр<input id="nc" type="color" value="#e3b23c"></label>
   </section>
@@ -73,6 +74,16 @@ iframe { width: 100%; height: 100%; border: 0; }
   <section>
     <label class="shir">Музыка<select id="m" data-o=":Без музыки|birthday:Happy Birthday|svadba:Свадебный марш|romantika:К Элизе|prazdnik:Jingle Bells"></select></label>
   </section>
+  <section>
+    <label class="shir">Конверт: для кого<input id="kv" placeholder="Для Анны (пусто = без конверта)"></label>
+    <label class="shir">Открыть не раньше<input id="kd" type="datetime-local"></label>
+    <label>Свечи на торте<input id="sv" type="number" min="0" max="7" value="0"></label>
+    <label class="shir">Тайная фраза под золотом<input id="sk" maxlength="40"></label>
+    <div class="shir">Конверт и отсчёт видны только по готовой ссылке, не в окошке.</div>
+    <label class="shir">Мои шаблоны<select id="shablony" data-o=":— выбрать —"></select></label>
+    <button type="button" class="knop" id="sohranit">Сохранить как шаблон</button>
+    <button type="button" class="knop" id="zabyt">Удалить шаблон</button>
+  </section>
   <button id="sozdat">Скопировать ссылку для заказчика</button>
   <input id="ssylka" readonly>
   <input id="adres" type="hidden" value="https://savickavita459-collab.github.io/atelier/">
@@ -83,7 +94,7 @@ iframe { width: 100%; height: 100%; border: 0; }
 const pole = id => document.getElementById(id);
 const vse = s => document.querySelectorAll(s);
 let predmety = [], vybran = -1, foto = '', mesto = { t1: [0, 0], t2: [0, 0] };
-vse('.shrift').forEach(el => el.dataset.o = (el.id === 'tf' ? ':Как в стиле' : ':Как у заголовка') + '|georgia:Georgia|arial:Arial|playfair:Элегантный|caveat:От руки|marck:Каллиграфия|lobster:Праздничный');
+vse('.shrift').forEach(el => el.dataset.o = (el.id === 'tf' ? ':Как в стиле' : ':Как у заголовка') + '|georgia:Georgia|arial:Arial|playfair:Элегантный|caveat:От руки|marck:Каллиграфия|lobster:Праздничный|pacifico:Pacifico|comfortaa:Округлый|cormorant:Изысканный|badscript:Почерк');
 vse('select').forEach(el => el.dataset.o.split('|').forEach(v => { const [a, b] = v.split(':'); el.add(new Option(b, a)); }));
 
 // Вкладки
@@ -106,7 +117,10 @@ pole('s').addEventListener('change', function () {
     rozhdenie: ['#7b4fb3', 'С днём рождения!', 'shary', 'birthday', 'konfetti'],
     svadba: ['#c9a24b', 'С днём свадьбы!', 'piony', 'svadba', 'lepestok'],
     romantika: ['#c2185b', 'С любовью', 'cvety', 'romantika', 'serdechko'],
-    novyi: ['#c9a24b', 'С Новым 2027 годом!', 'novyi', 'prazdnik', 'sneg']
+    novyi: ['#c9a24b', 'С Новым 2027 годом!', 'novyi', 'prazdnik', 'sneg'],
+    lux: ['#c9a24b', 'С праздником!', 'zoloto', 'romantika', 'zvezdochka'],
+    vesna: ['#6a9c5a', 'С праздником!', 'babochka', 'prazdnik', 'lepestok'],
+    pastel: ['#9b7fd1', 'С праздником!', 'serdce', 'romantika', 'puzyr']
   }[this.value];
   Object.entries({ c, z, m, e }).forEach(([id, v]) => pole(id).value = v);
   // Декор стиля ставится по углам, дальше его можно двигать и удалять
@@ -118,7 +132,7 @@ pole('s').addEventListener('change', function () {
 
 function ssylkaDlya() {
   const dannye = {};
-  for (const id of ['z','p','c','f','s','bg','bgc','tf','pf','e','n','nc','m','ob','vn','tc','pc','k','pr','by'])
+  for (const id of ['z','p','c','f','s','bg','bgc','tf','pf','e','n','nc','m','ob','vn','tc','pc','k','pr','by','kv','kd','sv','sk'])
     if (pole(id).value) dannye[id] = pole(id).value;
   vse('[data-svoy]').forEach(el => { if (!el.dataset.vybran) delete dannye[el.id]; });
   if (predmety.length) dannye.dk = JSON.stringify(predmety);
@@ -236,6 +250,56 @@ pole('okno').onload = function () {
     });
   }
 };
+// ===== Готовые поздравления =====
+const teksty = [
+  ['С днём рождения!', 'Пусть этот год подарит много радости.'],
+  ['Daudz laimes dzimšanas dienā!', 'Lai šis gads atnes daudz prieka!'],
+  ['С Новым 2027 годом!', 'Пусть в доме будет тепло, здоровье и счастье.'],
+  ['Laimīgu Jauno 2027. gadu!', 'Lai mājās ir siltums, veselība un laime!'],
+  ['С днём свадьбы!', 'Любви, понимания и долгих счастливых лет.'],
+  ['Sveicam kāzu dienā!', 'Mīlestību, saticību un daudz laimīgu gadu!']
+];
+pole('gotovoe').onchange = function () {
+  const t = teksty[this.value];
+  if (t && this.value !== '') [pole('z').value, pole('p').value] = t;
+};
+
+// ===== Шаблоны хранятся в этом браузере =====
+const POLYA = ['s','z','p','c','f','bg','bgc','tf','pf','e','n','nc','m','ob','vn','tc','pc','k','pr','by','sv','sk'];
+const chitat = () => { try { return JSON.parse(localStorage.getItem('shablony')) || {}; } catch (e) { return {}; } };
+function spisok() {
+  pole('shablony').length = 1;
+  Object.keys(chitat()).forEach(n => pole('shablony').add(new Option(n, n)));
+}
+function zapisat(vse) {
+  try { localStorage.setItem('shablony', JSON.stringify(vse)); } catch (e) {}
+  spisok();
+}
+pole('sohranit').onclick = function () {
+  const imya = (pole('shablony').value || pole('z').value).slice(0, 40);
+  const vse_sh = chitat();
+  vse_sh[imya] = {
+    polya: POLYA.map(id => [id, pole(id).value, pole(id).dataset.vybran || '']),
+    predmety: predmety.filter(el => el[1] !== 'foto'), mesto
+  };
+  zapisat(vse_sh);
+  pole('shablony').value = imya;
+  this.textContent = 'Сохранено ✓';
+  setTimeout(() => this.textContent = 'Сохранить как шаблон', 2000);
+};
+pole('zabyt').onclick = () => { const v = chitat(); delete v[pole('shablony').value]; zapisat(v); };
+pole('shablony').onchange = function () {
+  const t = chitat()[this.value];
+  if (!t) return;
+  for (const [id, v, vybr] of t.polya) {
+    pole(id).value = v;
+    if (vybr) pole(id).dataset.vybran = vybr; else delete pole(id).dataset.vybran;
+  }
+  predmety = structuredClone(t.predmety);
+  mesto = structuredClone(t.mesto);
+  foto = ''; vybran = -1;
+};
+spisok();
 obnovit();
 </script>
 <div id="zamok" style="position:fixed; inset:0; z-index:100; background:#f4f1ec; display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center; padding:24px; text-align:center">
