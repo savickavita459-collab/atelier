@@ -4,172 +4,132 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier: моя студия</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Lobster&family=Marck+Script&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: Georgia, serif; background: #e9ece8; color: #26302b;
-         max-width: 420px; margin: 0 auto; padding: 24px; }
-  label { display: block; margin-top: 16px; }
-  input, textarea, select, button { width: 100%; box-sizing: border-box; padding: 10px;
-         margin-top: 4px; font: inherit; }
-  button { margin-top: 20px; background: #26302b; color: #fff; border: 0; cursor: pointer; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: grid; grid-template-columns: 420px 1fr; font-family: Georgia, serif; background: #f4f1ec; color: #2b2a27; }
+main { display: flex; flex-direction: column; padding: 14px; min-height: 0; }
+h1 { margin: 0 0 8px; font-weight: normal; letter-spacing: 4px; font-size: 22px; }
+nav { display: flex; gap: 4px; }
+nav button { flex: 1; padding: 8px 2px; border: 0; border-bottom: 2px solid #ddd5c7; background: none; font: inherit; font-size: 13px; cursor: pointer; }
+nav button.on { border-color: #a8842f; color: #a8842f; }
+section { display: none; flex: 1; overflow: auto; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; padding: 10px 0; min-height: 0; }
+section.on { display: grid; }
+label { font-size: 13px; }
+.shir { grid-column: 1 / -1; }
+input, select, textarea { display: block; width: 100%; padding: 7px; margin-top: 3px; font: inherit; border: 1px solid #d8d0c2; border-radius: 6px; background: #fff; }
+input[type=color] { height: 36px; padding: 2px; }
+#dekor { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#dekor button { aspect-ratio: 1; border: 1px solid #d8d0c2; border-radius: 8px; background: #fff; cursor: pointer; padding: 2px; }
+#dekor button.on { border: 2px solid #a8842f; }
+#sozdat { padding: 11px; border: 0; border-radius: 6px; background: #2b2a27; color: #fff; font: inherit; cursor: pointer; margin: 6px 0; }
+iframe { width: 100%; height: 100%; border: 0; }
+@media (max-width: 800px) { body { display: flex; flex-direction: column-reverse; height: auto; } iframe { height: 60vh; } }
 </style>
 </head>
 <body>
-  <h1>Моя студия</h1>
-  <label>Адрес страницы с открыткой
-    <input id="adres" value="https://savickavita459-collab.github.io/atelier/"></label>
-  <label>Готовый стиль
-    <select id="s">
-      <option value="">Классика</option>
-      <option value="rozhdenie">День рождения</option>
-      <option value="svadba">Свадьба</option>
-      <option value="romantika">Романтика</option>
-    </select></label>
-  <label>Заголовок
-    <input id="z" value="С днём рождения!"></label>
-  <label>Шрифт заголовка
-    <select id="tf">
-      <option value="">Как в стиле</option>
-      <option value="georgia">Классический (Georgia)</option>
-      <option value="arial">Простой (Arial)</option>
-      <option value="playfair">Элегантный (Playfair)</option>
-      <option value="caveat">От руки (Caveat)</option>
-      <option value="marck">Каллиграфия (Marck Script)</option>
-      <option value="lobster">Праздничный (Lobster)</option>
-    </select></label>
-  <label>Пожелание
-    <textarea id="p" rows="3">Пусть этот год подарит много радости.</textarea></label>
-  <label>Шрифт пожелания
-    <select id="pf">
-      <option value="">Как у заголовка</option>
-      <option value="georgia">Классический (Georgia)</option>
-      <option value="arial">Простой (Arial)</option>
-      <option value="playfair">Элегантный (Playfair)</option>
-      <option value="caveat">От руки (Caveat)</option>
-      <option value="marck">Каллиграфия (Marck Script)</option>
-      <option value="lobster">Праздничный (Lobster)</option>
-    </select></label>
-  <label>Цвет обложки
-    <input id="ob" type="color" value="#ffffff"></label>
-  <label>Цвет открытки внутри
-    <input id="vn" type="color" value="#ffffff"></label>
-  <label>Цвет ленты
-    <input id="c" type="color" value="#b3263e"></label>
-  <label>Форма
-    <select id="f">
-      <option value="pryamaya">Прямоугольник</option>
-      <option value="kvadrat">Квадрат</option>
-      <option value="krug">Круг</option>
-      <option value="serdce">Сердце</option>
-    </select></label>
-  <label>Фон под открыткой
-    <select id="bg">
-      <option value="">Спокойный серо-зелёный</option>
-      <option value="rassvet">Рассвет</option>
-      <option value="nebo">Небо</option>
-      <option value="noch">Ночь</option>
-      <option value="sad">Сад</option>
-      <option value="goroshek">Розовый в горошек</option>
-      <option value="svoy">Свой цвет</option>
-    </select></label>
-  <label>Свой цвет фона
-    <input id="bgc" type="color" value="#d8c7f0"></label>
-  <label>Что летит при открытии
-    <select id="e">
-      <option value="lepestok">Лепестки</option>
-      <option value="serdechko">Сердечки</option>
-      <option value="konfetti">Конфетти</option>
-      <option value="cifry">Гелевые цифры</option>
-      <option value="">Ничего</option>
-    </select></label>
-
-  <label>Цифра для шариков
-    <input id="n" type="number" min="0" max="999" value="18"></label>
-  <label>Цвет шариков-цифр
-    <input id="nc" type="color" value="#e3b23c"></label>
-  <label>Декор на открытке
-    <select id="d">
-      <option value="">Без декора</option>
-      <option value="cvety">Цветы</option>
-      <option value="shary">Воздушные шары</option>
-      <option value="zvezdy">Звёзды</option>
-    </select></label>
-  <label>Музыка
-    <select id="m">
-      <option value="">Без музыки</option>
-      <option value="birthday">Happy Birthday</option>
-      <option value="svadba">Свадебный марш (Вагнер)</option>
-      <option value="romantika">Романтика («К Элизе»)</option>
-      <option value="prazdnik">Праздничная (Jingle Bells)</option>
-    </select></label>
-
-  <button id="sozdat">Создать ссылку</button>
-  <label>Готовая ссылка
-    <textarea id="ssylka" rows="4" readonly></textarea></label>
-  <p><a id="proverit" target="_blank"></a></p>
-
+<main>
+  <h1>ATELIER</h1>
+  <nav><button class="on">Стиль</button><button>Текст</button><button>Эффекты</button><button>Декор и музыка</button></nav>
+  <section class="on">
+    <label class="shir">Готовый стиль<select id="s" data-o=":Классика|rozhdenie:День рождения|svadba:Свадьба|romantika:Романтика|novyi:Новый год"></select></label>
+    <label>Обложка<input id="ob" type="color" value="#ffffff" data-svoy></label>
+    <label>Внутри<input id="vn" type="color" value="#ffffff" data-svoy></label>
+    <label>Лента<input id="c" type="color" value="#b3263e"></label>
+    <label>Форма<select id="f" data-o="pryamaya:Прямоугольник|kvadrat:Квадрат|krug:Круг|serdce:Сердце"></select></label>
+    <label>Фон<select id="bg" data-o=":Спокойный|rassvet:Рассвет|nebo:Небо|noch:Ночь|sad:Сад|goroshek:Горошек|svoy:Свой цвет"></select></label>
+    <label>Свой цвет фона<input id="bgc" type="color" value="#d8c7f0"></label>
+  </section>
+  <section>
+    <label class="shir">Заголовок<input id="z" value="С днём рождения!"></label>
+    <label>Шрифт заголовка<select id="tf" class="shrift"></select></label>
+    <label>Его цвет<input id="tc" type="color" value="#26302b" data-svoy></label>
+    <label class="shir">Пожелание<textarea id="p" rows="3">Пусть этот год подарит много радости.</textarea></label>
+    <label>Шрифт пожелания<select id="pf" class="shrift"></select></label>
+    <label>Его цвет<input id="pc" type="color" value="#26302b" data-svoy></label>
+  </section>
+  <section>
+    <label class="shir">Что летит при открытии<select id="e" data-o="lepestok:Лепестки|serdechko:Сердечки|konfetti:Конфетти|cifry:Гелевые цифры|sneg:Снег|:Ничего"></select></label>
+    <label>Цифра<input id="n" type="number" min="0" max="9999" value="18"></label>
+    <label>Цвет цифр<input id="nc" type="color" value="#e3b23c"></label>
+  </section>
+  <section>
+    <div class="shir" id="dekor"></div>
+    <input id="d" type="hidden">
+    <label class="shir">Музыка<select id="m" data-o=":Без музыки|birthday:Happy Birthday|svadba:Свадебный марш|romantika:К Элизе|prazdnik:Jingle Bells"></select></label>
+  </section>
+  <button id="sozdat">Скопировать ссылку для заказчика</button>
+  <input id="ssylka" readonly>
+  <input id="adres" type="hidden" value="https://savickavita459-collab.github.io/atelier/">
+</main>
+<iframe id="okno" title="Как выглядит открытка"></iframe>
+<script src="decor.js"></script>
 <script>
-  const pole = id => document.getElementById(id);
+const pole = id => document.getElementById(id);
+const vse = s => document.querySelectorAll(s);
+vse('.shrift').forEach(el => el.dataset.o = (el.id === 'tf' ? ':Как в стиле' : ':Как у заголовка') + '|georgia:Georgia|arial:Arial|playfair:Элегантный|caveat:От руки|marck:Каллиграфия|lobster:Праздничный');
+vse('select').forEach(el => el.dataset.o.split('|').forEach(v => { const [a, b] = v.split(':'); el.add(new Option(b, a)); }));
 
-  // Стиль подставляет подходящий цвет ленты и заголовок (их можно поменять)
-  const stili = {
-    '':        ['#b3263e', 'С праздником!'],
-    rozhdenie: ['#7b4fb3', 'С днём рождения!'],
-    svadba:    ['#c9a24b', 'С днём свадьбы!'],
-    romantika: ['#c2185b', 'С любовью']
-  };
-  pole('s').addEventListener('change', function () {
-    pole('c').value = stili[this.value][0];
-    pole('z').value = stili[this.value][1];
-  });
+// Вкладки
+vse('nav button').forEach((b, i) => b.onclick = () =>
+  vse('nav button').forEach((k, j) => { k.classList.toggle('on', i === j); vse('section')[j].classList.toggle('on', i === j); }));
 
-  // Выбрала цвет фона: в списке сразу включается «Свой цвет»
-  pole('bgc').addEventListener('input', () => pole('bg').value = 'svoy');
+// Декор с картинками
+for (const [kod, ris] of [['', ''], ...Object.entries(risunki)]) {
+  const b = document.createElement('button');
+  b.innerHTML = ris ? `<svg viewBox="0 0 100 100">${ris}</svg>` : 'Нет';
+  b.dataset.d = kod;
+  b.onclick = () => { pole('d').value = kod; obnovit(); };
+  pole('dekor').appendChild(b);
+}
 
-  // Заголовок в студии сразу показывается выбранным шрифтом
-  const shrifty = { georgia: 'Georgia', arial: 'Arial', playfair: 'Playfair Display',
-    caveat: 'Caveat', marck: 'Marck Script', lobster: 'Lobster' };
-  function pokazatShrifty() {
-    pole('z').style.fontFamily = shrifty[pole('tf').value] || '';
-    pole('p').style.fontFamily = shrifty[pole('pf').value || pole('tf').value] || '';
-  }
-  pole('tf').addEventListener('change', pokazatShrifty);
-  pole('pf').addEventListener('change', pokazatShrifty);
+// Стиль подставляет свои цвета, заголовок, декор и музыку
+pole('s').addEventListener('change', function () {
+  const [c, z, d, m, e] = {
+    '': ['#b3263e', 'С праздником!', '', '', 'lepestok'],
+    rozhdenie: ['#7b4fb3', 'С днём рождения!', 'shary', 'birthday', 'konfetti'],
+    svadba: ['#c9a24b', 'С днём свадьбы!', 'piony', 'svadba', 'lepestok'],
+    romantika: ['#c2185b', 'С любовью', 'cvety', 'romantika', 'serdechko'],
+    novyi: ['#c9a24b', 'С Новым 2027 годом!', 'novyi', 'prazdnik', 'sneg']
+  }[this.value];
+  Object.entries({ c, z, d, m, e }).forEach(([id, v]) => pole(id).value = v);
+  vse('[data-svoy]').forEach(el => delete el.dataset.vybran);
+});
 
-  // Запоминаем выбранный цвет; новый стиль возвращает свои цвета
-  for (const id of ['ob', 'vn']) pole(id).addEventListener('input', () => pole(id).dataset.vybran = 'da');
-  pole('s').addEventListener('change', function () {
-    for (const id of ['ob', 'vn']) { delete pole(id).dataset.vybran; pole(id).value = '#ffffff'; }
-  });
+function ssylkaDlya() {
+  const dannye = {};
+  for (const id of ['z','p','c','f','s','bg','bgc','tf','pf','e','n','nc','d','m','ob','vn','tc','pc'])
+    if (pole(id).value) dannye[id] = pole(id).value;
+  vse('[data-svoy]').forEach(el => { if (!el.dataset.vybran) delete dannye[el.id]; });
+  if (dannye.bg !== 'svoy') delete dannye.bgc;
+  if (dannye.e !== 'cifry') { delete dannye.n; delete dannye.nc; }
+  const baity = new TextEncoder().encode(JSON.stringify(dannye));
+  return 'k=' + btoa(String.fromCharCode(...baity)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
 
-  // Стиль сразу подбирает декор и музыку
-  pole('s').addEventListener('change', function () {
-    const nabor = { rozhdenie: ['shary', 'birthday'], svadba: ['cvety', 'svadba'], romantika: ['cvety', 'romantika'] }[this.value] || ['', ''];
-    pole('d').value = nabor[0];
-    pole('m').value = nabor[1];
-  });
-
-  pole('sozdat').addEventListener('click', function () {
-    const dannye = {};
-    for (const id of ['z', 'p', 'c', 'f', 's', 'bg', 'bgc', 'tf', 'pf', 'e', 'n', 'nc', 'd', 'm', 'ob', 'vn'])
-      if (pole(id).value) dannye[id] = pole(id).value;
-    // Цвета открытки берём, только если ты их выбирала сама
-    for (const id of ['ob', 'vn']) if (!pole(id).dataset.vybran) delete dannye[id];
-    if (dannye.bg !== 'svoy') delete dannye.bgc;
-    if (dannye.e !== 'cifry') { delete dannye.n; delete dannye.nc; }
-    // Упаковываем настройки компактно, чтобы ссылка была короче
-    const baity = new TextEncoder().encode(JSON.stringify(dannye));
-    const kod = btoa(String.fromCharCode(...baity)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const ssylka = pole('adres').value.trim() + '#k=' + kod;
-    pole('ssylka').value = ssylka;
-    pole('proverit').href = ssylka;
-    pole('proverit').textContent = 'Посмотреть открытку';
-  });
-
-  // Если ссылка уже создана, она обновляется после каждого изменения
-  function obnovit() { if (pole('ssylka').value) pole('sozdat').click(); }
-  document.body.addEventListener('input', obnovit);
-  document.body.addEventListener('change', obnovit);
+// Окошко обновляется после каждого изменения
+let pauza;
+function obnovit() {
+  clearTimeout(pauza);
+  pauza = setTimeout(() => {
+    const kod = ssylkaDlya();
+    pole('okno').src = 'index.html?v=' + Date.now() + '#' + kod;
+    pole('ssylka').value = pole('adres').value + '#' + kod;
+    vse('#dekor button').forEach(b => b.classList.toggle('on', b.dataset.d === pole('d').value));
+  }, 400);
+}
+for (const vid of ['input', 'change']) document.querySelector('main').addEventListener(vid, ev => {
+  if (ev.target.hasAttribute('data-svoy')) ev.target.dataset.vybran = 'da';
+  if (ev.target.id === 'bgc') pole('bg').value = 'svoy';
+  obnovit();
+});
+pole('sozdat').onclick = function () {
+  pole('ssylka').value = pole('adres').value + '#' + ssylkaDlya();
+  pole('ssylka').select();
+  document.execCommand('copy');
+  this.textContent = 'Скопировано ✓';
+  setTimeout(() => this.textContent = 'Скопировать ссылку для заказчика', 2000);
+};
+obnovit();
 </script>
 </body>
 </html>
