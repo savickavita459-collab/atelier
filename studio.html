@@ -246,7 +246,7 @@ obnovit();
 <script>
 (function () {
   // Здесь хранится не сам пароль, а его «отпечаток». Вставь его между кавычками
-  const KOD = '';
+  const KOD = 'c775e7b757ede630cd0aa1113bd102661ab38829ca52a6422ab782862f268646';
   const zamok = document.getElementById('zamok');
   if (KOD && sessionStorage.getItem('vhod') === KOD) return zamok.remove();
   if (!KOD) document.getElementById('nadpis').textContent = 'Придумай пароль (от 10 знаков) и нажми «Войти»';
