@@ -79,6 +79,17 @@ body.goroshek { background: radial-gradient(#fff 18%, transparent 20%) 0 0 / 34p
 .zvuk { position: fixed; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%;
   border: 0; background: #ffffffb0; cursor: pointer; z-index: 10; }
 .zvuk[hidden] { display: none; }
+.kartinka { position: absolute; inset: 0; width: 100%; height: 100%; }
+.predmet { position: absolute; pointer-events: none; z-index: 2; }
+.predmet svg, .predmet img { display: block; width: 100%; }
+.lenta { z-index: 1; } .bant { z-index: 3; }
+#zagolovok, #pozhelanie { z-index: 4; }
+.foto img { aspect-ratio: 1; object-fit: cover; }
+.foto.polaroid { background: #fff; padding: 3% 3% 9%; box-shadow: 0 6px 14px #0005; }
+.foto.zolotaya { padding: 3px; border: 5px double #b8933d; background: #fff; box-shadow: 0 4px 10px #0004; }
+.foto.kruglaya img { border-radius: 50%; border: 4px solid #fff; box-shadow: 0 4px 12px #0005; }
+.foto.vsya { inset: 0; width: auto !important; transform: none !important; z-index: 0; }
+.foto.vsya img { height: 100%; aspect-ratio: auto; }
 </style>
 </head>
 <body>
@@ -186,6 +197,37 @@ if (risunki[dannye.get('d')]) {
     for (const [x, y] of mesta) storona.insertAdjacentHTML('afterbegin',
       `<svg class="ukras" style="left:${x}%; top:${y}%" viewBox="0 0 100 100">${risunki[dannye.get('d')]}</svg>`);
   });
+}
+
+// ===== Картинка, свободный декор, фото, место банта и текста =====
+const pered = document.querySelector('.oblozhka');
+if (oblozhki[dannye.get('k')]) pered.insertAdjacentHTML('afterbegin',
+  `<svg class="kartinka" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${oblozhki[dannye.get('k')]}</svg>`);
+JSON.parse(dannye.get('dk') || '[]').forEach(([storona, kod, x, y, razmer, ugol], i) => {
+  const el = document.createElement('div');
+  el.className = 'predmet';
+  el.dataset.i = i;
+  el.style.cssText = `left:${Number(x)}%; top:${Number(y)}%; width:${Number(razmer)}%; transform:translate(-50%,-50%) rotate(${Number(ugol)}deg)`;
+  if (kod === 'foto') {
+    const imya = dannye.get('ph') || '';
+    if (!/^foto-\d+\.jpg$/.test(imya)) return;
+    el.className += ' foto ' + (dannye.get('pr') || 'polaroid');
+    const img = new Image();
+    let proba = null;
+    try { if (location.search.includes('v=')) proba = localStorage.getItem(imya); } catch (e) {}
+    img.src = proba || imya;
+    el.appendChild(img);
+  } else if (risunki[kod]) el.innerHTML = `<svg viewBox="0 0 100 100" overflow="visible">${risunki[kod]}</svg>`;
+  document.querySelector(storona === 'v' ? '.vnutri' : '.oblozhka').appendChild(el);
+});
+if (dannye.get('by')) {
+  const y = Number(dannye.get('by'));
+  document.querySelector('.lenta').style.top = `calc(${y}% - 16px)`;
+  document.getElementById('bant').style.top = y + '%';
+}
+for (const [kluch, id] of [['t1', 'zagolovok'], ['t2', 'pozhelanie']]) {
+  const [x, y] = (dannye.get(kluch) || '0,0').split(',').map(Number);
+  Object.assign(document.getElementById(id).style, { left: x + '%', top: y + '%' });
 }
 
 // ===== Мелодии (играет сам браузер, файлы не нужны) =====

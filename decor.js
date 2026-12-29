@@ -28,3 +28,33 @@ const risunki = {
   zvezdy: [[35,35,1.6],[72,58,1.1],[30,75,.8]].map(([x,y,k]) =>
     `<path transform="translate(${x} ${y}) scale(${k})" fill="url(#zol)" d="M0 -16 4 -5 15 -5 6 2 9 13 0 7 -9 13 -6 2 -15 -5 -4 -5Z"/>`).join('')
 };
+
+// ===== Дополнительный декор =====
+const p = (d, f, extra = '') => `<path d="${d}" fill="${f}" ${extra}/>`;
+const zv = p('M50 8 60 38 92 38 66 57 76 90 50 70 24 90 34 57 8 38 40 38Z', 'url(#zol)');
+Object.assign(risunki, {
+  zvezda: zv,
+  serdce: p('M50 88C5 55 8 18 30 16C42 15 50 27 50 32C50 27 58 15 70 16C92 18 95 55 50 88Z', 'url(#roz)'),
+  koltsa: '<g fill="none" stroke="url(#zol)" stroke-width="7"><circle cx="37" cy="58" r="26"/><circle cx="63" cy="58" r="26"/></g>' + p('M63 18l9 8-9 10-9-10Z', '#cfeaf5'),
+  snezhinka: '<g stroke="#8fc3e0" stroke-width="4" stroke-linecap="round">' + [0,60,120,180,240,300].map(a => `<path transform="rotate(${a} 50 50)" d="M50 50V10M50 24l-9-8M50 24l9-8"/>`).join('') + '</g>',
+  igrushka: '<path d="M50 8v18" stroke="#a8842f" stroke-width="3"/>' + shar(50, 56, 30),
+  roza: cvetok(50, 55, 1.5, 'roz'),
+  vetka: list(10, 60, -20) + list(35, 52, -70) + list(45, 50, 30) + list(55, 45, -30),
+  babochka: p('M50 50C30 10 0 20 14 46C2 70 32 80 50 55C68 80 98 70 86 46C100 20 70 10 50 50Z', 'url(#roz)') + '<path d="M50 35v35" stroke="#5a2638" stroke-width="4"/>',
+  tort: '<rect x="18" y="55" width="64" height="32" rx="5" fill="url(#roz)"/><rect x="28" y="36" width="44" height="22" rx="5" fill="url(#bel)"/><path d="M50 36V20" stroke="#a8842f" stroke-width="4"/>' + p('M50 6q9 10 0 15q-9-5 0-15', '#f5a623'),
+  zoloto: '<g fill="none" stroke="url(#zol)" stroke-width="3" stroke-linecap="round"><path d="M8 92V22Q8 8 22 8H92M16 70Q16 16 70 16M16 70q14 4 14-9q-1-8-8-4M70 16q4 14-9 14q-8-1-4-8"/></g>'
+});
+
+// ===== Картинки на обложку =====
+const r = (i, k) => (i * k) % 300;
+const nebo = (a, b) => `<linearGradient id="n${a.slice(1)}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect width="300" height="400" fill="url(#n${a.slice(1)})"/>`;
+const tochki = (n, c, rad) => Array.from({ length: n }, (_, i) => `<circle cx="${r(i + 1, 73)}" cy="${(i * 137) % 400}" r="${rad}" fill="${Array.isArray(c) ? c[i % c.length] : c}"/>`).join('');
+const st = (kod, x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 100 100">${risunki[kod]}</svg>`;
+const oblozhki = {
+  zima: nebo('#14254a', '#5d7fb0') + '<circle cx="235" cy="65" r="28" fill="#fbf3d5"/>' + p('M0 300Q90 250 180 305T300 290V400H0Z', '#dce8f5') + p('M0 345Q120 300 300 355V400H0Z', '#fff') +
+    [[40,300],[75,330],[250,310]].map(([x,y]) => p(`M${x} ${y-80}l28 45h-14l24 38h-76l24-38h-14Z`, '#1f4a3a')).join('') + tochki(45, '#fff', 2),
+  prazdnik: nebo('#fff1d6', '#ffd3dc') + tochki(60, ['#e8556d','#f6c945','#5aa9e6','#7bc47f'], 4) + st('tort', 75, 240, 150) + st('shary', 10, 10, 110) + st('shary', 180, 10, 110),
+  svadba: nebo('#fffdf8', '#efe4d2') + st('koltsa', 80, 30, 140) + st('piony', -20, 250, 170) + st('piony', 150, 250, 170),
+  cvety: nebo('#fde7ee', '#e7efe0') + [[0,0],[190,20],[10,280],[180,270]].map(([x,y], i) => st(i % 3 ? 'piony' : 'cvety', x, y, 120)).join(''),
+  detskaya: nebo('#bfe6fb', '#eefaff') + ['#e8556d','#f6a345','#f6d945','#7bc47f','#5aa9e6'].map((c, i) => `<circle cx="150" cy="420" r="${190 - i * 18}" fill="none" stroke="${c}" stroke-width="18"/>`).join('') + '<circle cx="55" cy="60" r="32" fill="#ffd23f"/><g fill="#fff"><circle cx="210" cy="70" r="22"/><circle cx="235" cy="62" r="28"/><circle cx="260" cy="74" r="20"/></g>'
+};

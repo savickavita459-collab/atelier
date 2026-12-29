@@ -21,6 +21,7 @@ input[type=color] { height: 36px; padding: 2px; }
 #dekor { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 #dekor button { aspect-ratio: 1; border: 1px solid #d8d0c2; border-radius: 8px; background: #fff; cursor: pointer; padding: 2px; }
 #dekor button.on { border: 2px solid #a8842f; }
+.knop { padding: 8px; font: inherit; cursor: pointer; }
 #sozdat { padding: 11px; border: 0; border-radius: 6px; background: #2b2a27; color: #fff; font: inherit; cursor: pointer; margin: 6px 0; }
 iframe { width: 100%; height: 100%; border: 0; }
 @media (max-width: 800px) { body { display: flex; flex-direction: column-reverse; height: auto; } iframe { height: 60vh; } }
@@ -29,9 +30,11 @@ iframe { width: 100%; height: 100%; border: 0; }
 <body>
 <main>
   <h1>ATELIER</h1>
-  <nav><button class="on">Стиль</button><button>Текст</button><button>Эффекты</button><button>Декор и музыка</button></nav>
+  <nav><button class="on">Стиль</button><button>Текст</button><button>Декор</button><button>Фото</button><button>Эффекты</button></nav>
   <section class="on">
     <label class="shir">Готовый стиль<select id="s" data-o=":Классика|rozhdenie:День рождения|svadba:Свадьба|romantika:Романтика|novyi:Новый год"></select></label>
+    <label class="shir">Картинка на обложке<select id="k" data-o=":Без картинки|zima:Зимний пейзаж|prazdnik:День рождения|svadba:Свадебная с кольцами|cvety:Цветы|detskaya:Детская с радугой"></select></label>
+    <label class="shir">Высота банта<input id="by" type="range" min="15" max="85" value="50"></label>
     <label>Обложка<input id="ob" type="color" value="#ffffff" data-svoy></label>
     <label>Внутри<input id="vn" type="color" value="#ffffff" data-svoy></label>
     <label>Лента<input id="c" type="color" value="#b3263e"></label>
@@ -46,6 +49,8 @@ iframe { width: 100%; height: 100%; border: 0; }
     <label class="shir">Пожелание<textarea id="p" rows="3">Пусть этот год подарит много радости.</textarea></label>
     <label>Шрифт пожелания<select id="pf" class="shrift"></select></label>
     <label>Его цвет<input id="pc" type="color" value="#26302b" data-svoy></label>
+    <div class="shir">Текст можно тянуть мышкой прямо на открытке. Пунктир покажет центр.</div>
+    <button type="button" class="shir knop" id="centr">Вернуть текст в центр</button>
   </section>
   <section>
     <label class="shir">Что летит при открытии<select id="e" data-o="lepestok:Лепестки|serdechko:Сердечки|konfetti:Конфетти|cifry:Гелевые цифры|sneg:Снег|:Ничего"></select></label>
@@ -53,8 +58,19 @@ iframe { width: 100%; height: 100%; border: 0; }
     <label>Цвет цифр<input id="nc" type="color" value="#e3b23c"></label>
   </section>
   <section>
+    <label class="shir">Где украшаем<select id="storona" data-o="o:Обложка|v:Внутри"></select></label>
     <div class="shir" id="dekor"></div>
-    <input id="d" type="hidden">
+    <label>Размер<input id="razmer" type="range" min="8" max="100" value="30"></label>
+    <label>Поворот<input id="ugol" type="range" min="-180" max="180" value="0"></label>
+    <button type="button" class="knop" id="udalit">Удалить выбранный</button>
+    <button type="button" class="knop" id="ochistit">Очистить сторону</button>
+  </section>
+  <section>
+    <label class="shir">Фото от заказчика<input id="fail" type="file" accept="image/*"></label>
+    <label class="shir">Рамка<select id="pr" data-o="polaroid:Полароид|zolotaya:Золотая|kruglaya:Круглая|vsya:На всю обложку"></select></label>
+    <a class="shir" id="skachat" hidden>⬇ Скачать фото для загрузки на GitHub</a>
+  </section>
+  <section>
     <label class="shir">Музыка<select id="m" data-o=":Без музыки|birthday:Happy Birthday|svadba:Свадебный марш|romantika:К Элизе|prazdnik:Jingle Bells"></select></label>
   </section>
   <button id="sozdat">Скопировать ссылку для заказчика</button>
@@ -66,6 +82,7 @@ iframe { width: 100%; height: 100%; border: 0; }
 <script>
 const pole = id => document.getElementById(id);
 const vse = s => document.querySelectorAll(s);
+let predmety = [], vybran = -1, foto = '', mesto = { t1: [0, 0], t2: [0, 0] };
 vse('.shrift').forEach(el => el.dataset.o = (el.id === 'tf' ? ':Как в стиле' : ':Как у заголовка') + '|georgia:Georgia|arial:Arial|playfair:Элегантный|caveat:От руки|marck:Каллиграфия|lobster:Праздничный');
 vse('select').forEach(el => el.dataset.o.split('|').forEach(v => { const [a, b] = v.split(':'); el.add(new Option(b, a)); }));
 
@@ -74,11 +91,11 @@ vse('nav button').forEach((b, i) => b.onclick = () =>
   vse('nav button').forEach((k, j) => { k.classList.toggle('on', i === j); vse('section')[j].classList.toggle('on', i === j); }));
 
 // Декор с картинками
-for (const [kod, ris] of [['', ''], ...Object.entries(risunki)]) {
+for (const [kod, ris] of Object.entries(risunki)) {
   const b = document.createElement('button');
-  b.innerHTML = ris ? `<svg viewBox="0 0 100 100">${ris}</svg>` : 'Нет';
-  b.dataset.d = kod;
-  b.onclick = () => { pole('d').value = kod; obnovit(); };
+  b.type = 'button';
+  b.innerHTML = `<svg viewBox="0 0 100 100">${ris}</svg>`;
+  b.onclick = () => { vybran = predmety.push([pole('storona').value, kod, 50, 25, 30, 0]) - 1; pokazat(); obnovit(); };
   pole('dekor').appendChild(b);
 }
 
@@ -91,15 +108,22 @@ pole('s').addEventListener('change', function () {
     romantika: ['#c2185b', 'С любовью', 'cvety', 'romantika', 'serdechko'],
     novyi: ['#c9a24b', 'С Новым 2027 годом!', 'novyi', 'prazdnik', 'sneg']
   }[this.value];
-  Object.entries({ c, z, d, m, e }).forEach(([id, v]) => pole(id).value = v);
+  Object.entries({ c, z, m, e }).forEach(([id, v]) => pole(id).value = v);
+  // Декор стиля ставится по углам, дальше его можно двигать и удалять
+  predmety = predmety.filter(el => el[1] === 'foto');
+  if (d) for (const s of ['o', 'v']) for (const [x, y] of [[18,14],[82,14],[18,86],[82,86]]) predmety.push([s, d, x, y, 30, 0]);
+  vybran = -1;
   vse('[data-svoy]').forEach(el => delete el.dataset.vybran);
 });
 
 function ssylkaDlya() {
   const dannye = {};
-  for (const id of ['z','p','c','f','s','bg','bgc','tf','pf','e','n','nc','d','m','ob','vn','tc','pc'])
+  for (const id of ['z','p','c','f','s','bg','bgc','tf','pf','e','n','nc','m','ob','vn','tc','pc','k','pr','by'])
     if (pole(id).value) dannye[id] = pole(id).value;
   vse('[data-svoy]').forEach(el => { if (!el.dataset.vybran) delete dannye[el.id]; });
+  if (predmety.length) dannye.dk = JSON.stringify(predmety);
+  if (foto) dannye.ph = foto;
+  for (const id of ['t1', 't2']) if (mesto[id].some(Boolean)) dannye[id] = mesto[id].join(',');
   if (dannye.bg !== 'svoy') delete dannye.bgc;
   if (dannye.e !== 'cifry') { delete dannye.n; delete dannye.nc; }
   const baity = new TextEncoder().encode(JSON.stringify(dannye));
@@ -114,10 +138,10 @@ function obnovit() {
     const kod = ssylkaDlya();
     pole('okno').src = 'index.html?v=' + Date.now() + '#' + kod;
     pole('ssylka').value = pole('adres').value + '#' + kod;
-    vse('#dekor button').forEach(b => b.classList.toggle('on', b.dataset.d === pole('d').value));
   }, 400);
 }
 for (const vid of ['input', 'change']) document.querySelector('main').addEventListener(vid, ev => {
+  if (['razmer', 'ugol', 'fail'].includes(ev.target.id)) return;
   if (ev.target.hasAttribute('data-svoy')) ev.target.dataset.vybran = 'da';
   if (ev.target.id === 'bgc') pole('bg').value = 'svoy';
   obnovit();
@@ -129,7 +153,117 @@ pole('sozdat').onclick = function () {
   this.textContent = 'Скопировано ✓';
   setTimeout(() => this.textContent = 'Скопировать ссылку для заказчика', 2000);
 };
+// ===== Редактор: декор, фото и текст =====
+function pokazat() {
+  const el = predmety[vybran];
+  if (el) { pole('razmer').value = el[4]; pole('ugol').value = el[5]; }
+}
+for (const [id, n] of [['razmer', 4], ['ugol', 5]]) pole(id).oninput = () => {
+  if (predmety[vybran]) { predmety[vybran][n] = Number(pole(id).value); obnovit(); }
+};
+pole('udalit').onclick = () => { if (predmety[vybran]) predmety.splice(vybran, 1); vybran = -1; obnovit(); };
+pole('ochistit').onclick = () => { predmety = predmety.filter(el => el[0] !== pole('storona').value); vybran = -1; obnovit(); };
+pole('centr').onclick = () => { mesto = { t1: [0, 0], t2: [0, 0] }; obnovit(); };
+
+// Вкладка «Текст» показывает открытку внутри, «Фото» показывает обложку
+vse('nav button').forEach((b, i) => b.addEventListener('click', () => {
+  if (i === 1) pole('storona').value = 'v';
+  if (i === 0 || i === 3) pole('storona').value = 'o';
+  obnovit();
+}));
+
+// Фото уменьшаем и даём ему новое имя
+pole('fail').onchange = function () {
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 900 / Math.max(img.width, img.height));
+    const holst = document.createElement('canvas');
+    holst.width = img.width * k; holst.height = img.height * k;
+    holst.getContext('2d').drawImage(img, 0, 0, holst.width, holst.height);
+    const dannye = holst.toDataURL('image/jpeg', 0.82);
+    foto = 'foto-' + Date.now() + '.jpg';
+    try { localStorage.clear(); localStorage.setItem(foto, dannye); } catch (e) {}
+    Object.assign(pole('skachat'), { href: dannye, download: foto, hidden: false });
+    predmety = predmety.filter(el => el[1] !== 'foto');
+    vybran = predmety.push(['o', 'foto', 50, 25, 50, -4]) - 1;
+    pole('storona').value = 'o';
+    pokazat(); obnovit();
+  };
+  if (this.files[0]) img.src = URL.createObjectURL(this.files[0]);
+};
+
+// Перетаскивание прямо в окошке
+pole('okno').onload = function () {
+  const doc = this.contentDocument;
+  if (!doc) return;
+  if (pole('storona').value === 'v') doc.querySelector('.oblozhka').style.display = 'none';
+  const tyanut = (el, nachalo) => {
+    Object.assign(el.style, { pointerEvents: 'auto', cursor: 'move', touchAction: 'none', userSelect: 'none' });
+    el.ondragstart = () => false;
+    el.onpointerdown = ev => {
+      el.setPointerCapture(ev.pointerId);
+      const dvig = nachalo(ev);
+      el.onpointermove = dvig;
+      el.onpointerup = () => { el.onpointermove = null; obnovit(); };
+    };
+  };
+  const shag = (ev, ev0, ramka) => [(ev.clientX - ev0.clientX) / ramka.width * 100, (ev.clientY - ev0.clientY) / ramka.height * 100];
+  doc.querySelectorAll('.predmet').forEach(el => tyanut(el, ev0 => {
+    vybran = Number(el.dataset.i); pokazat();
+    const d = predmety[vybran], x = d[2], y = d[3], ramka = el.parentElement.getBoundingClientRect();
+    return ev => {
+      const [dx, dy] = shag(ev, ev0, ramka);
+      d[2] = Math.round(x + dx); d[3] = Math.round(y + dy);
+      el.style.left = d[2] + '%'; el.style.top = d[3] + '%';
+    };
+  }));
+  const liniya = doc.createElement('div');
+  liniya.style.cssText = 'position:absolute; left:50%; top:0; bottom:0; border-left:1px dashed #a8842f; display:none';
+  doc.querySelector('.vnutri').appendChild(liniya);
+  for (const [kluch, id] of [['t1', 'zagolovok'], ['t2', 'pozhelanie']]) {
+    const el = doc.getElementById(id);
+    tyanut(el, ev0 => {
+      const [x, y] = mesto[kluch], ramka = el.parentElement.getBoundingClientRect();
+      return ev => {
+        let [dx, dy] = shag(ev, ev0, ramka);
+        let nx = Math.round(x + dx);
+        if (Math.abs(nx) < 4) nx = 0;
+        liniya.style.display = 'block';
+        mesto[kluch] = [nx, Math.round(y + dy)];
+        el.style.left = nx + '%'; el.style.top = mesto[kluch][1] + '%';
+      };
+    });
+  }
+};
 obnovit();
+</script>
+<div id="zamok" style="position:fixed; inset:0; z-index:100; background:#f4f1ec; display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center; padding:24px; text-align:center">
+  <b id="nadpis">Вход в студию</b>
+  <input id="parol" type="password" placeholder="Пароль" style="max-width:260px">
+  <button type="button" class="knop" id="voiti">Войти</button>
+  <textarea id="kodparolya" readonly hidden style="max-width:420px" rows="3"></textarea>
+</div>
+<script>
+(function () {
+  // Здесь хранится не сам пароль, а его «отпечаток». Вставь его между кавычками
+  const KOD = '';
+  const zamok = document.getElementById('zamok');
+  if (KOD && sessionStorage.getItem('vhod') === KOD) return zamok.remove();
+  if (!KOD) document.getElementById('nadpis').textContent = 'Придумай пароль (от 10 знаков) и нажми «Войти»';
+  async function voiti() {
+    const baity = new TextEncoder().encode(document.getElementById('parol').value);
+    const hesh = [...new Uint8Array(await crypto.subtle.digest('SHA-256', baity))].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (!KOD) {
+      const pole = document.getElementById('kodparolya');
+      pole.hidden = false; pole.value = hesh; pole.select();
+      document.getElementById('nadpis').textContent = 'Скопируй этот код и вставь в studio.html после KOD =';
+    } else if (hesh === KOD) {
+      sessionStorage.setItem('vhod', KOD); zamok.remove();
+    } else document.getElementById('nadpis').textContent = 'Неверный пароль';
+  }
+  document.getElementById('voiti').onclick = voiti;
+  document.getElementById('parol').onkeydown = e => { if (e.key === 'Enter') voiti(); };
+})();
 </script>
 </body>
 </html>
