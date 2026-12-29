@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Для тебя открытка</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Lobster&family=Marck+Script&family=Playfair+Display:wght@700&family=Baloo+2:wght@800&display=swap" rel="stylesheet">
+<style>
+:root { --fon: #e9ece8; --oblozhka: #fff; --lenta: #b3263e; --tekst: #26302b; --shrift: Georgia, serif; }
+body {
+  margin: 0; min-height: 100vh; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--fon); color: var(--tekst);
+  font-family: var(--shrift); text-align: center; overflow-wrap: anywhere;
+}
+/* Фоны под открыткой */
+body.rassvet { background: linear-gradient(160deg, #ffd9c7, #f6b8cf, #c9c2f0); }
+body.nebo    { background: linear-gradient(#bfe0f5, #f4fbff); }
+body.noch    { background: radial-gradient(circle at 50% 35%, #3b4a7a, #111a33); }
+body.sad     { background: linear-gradient(160deg, #cfe3c8, #8fb39a); }
+body.goroshek { background: radial-gradient(#fff 18%, transparent 20%) 0 0 / 34px 34px, #f3c9cf; }
+
+.otkrytka { position: relative; width: min(80vw, 320px); aspect-ratio: 3 / 4; perspective: 1200px; }
+.vnutri, .oblozhka { position: absolute; inset: 0; box-shadow: 0 10px 30px #0003; }
+.vnutri { background: #fff; padding: 24px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; }
+.oblozhka { background: var(--oblozhka); transform-origin: left;
+  transition: transform 1.4s ease 0.6s; backface-visibility: hidden; }
+.lenta { position: absolute; left: 0; right: 0; top: calc(50% - 11px); height: 22px;
+  background: var(--lenta); transition: transform 0.6s, opacity 0.6s; }
+.bant { position: absolute; left: 50%; top: 50%; width: 150px; transform: translate(-50%, -40%);
+  transition: transform 0.6s, opacity 0.6s; background: none; border: 0; padding: 0; cursor: pointer; }
+.bant svg { width: 100%; fill: var(--lenta); }
+.otkryto .bant { transform: translate(-50%, 60%) scale(1.3); opacity: 0; pointer-events: none; }
+.otkryto .lenta { transform: scaleX(0); opacity: 0; }
+.otkryto .oblozhka { transform: rotateY(-160deg); }
+
+/* Формы */
+.kvadrat, .krug, .serdce { aspect-ratio: 1; }
+.krug div.vnutri, .krug div.oblozhka { border-radius: 50%; overflow: hidden; }
+.serdce div.vnutri, .serdce div.oblozhka {
+  clip-path: polygon(50% 100%, 10% 62%, 0 40%, 0 22%, 10% 8%, 25% 2%, 40% 7%,
+    50% 20%, 60% 7%, 75% 2%, 90% 8%, 100% 22%, 100% 40%, 90% 62%);
+}
+.krug div.vnutri, .serdce div.vnutri { padding: 48px; font-size: 14px; }
+
+/* Летящие лепестки и сердечки */
+.chastica { position: fixed; top: -40px; pointer-events: none; z-index: 5; }
+.lepestok { width: 16px; height: 22px; background: #f4a6b8; border-radius: 100% 0 100% 0; }
+.serdechko { color: #e0395a; font-size: 26px; }
+/* Атласная лента и объёмный бант */
+.lenta { top: calc(50% - 16px); height: 32px;
+  background: linear-gradient(rgba(0,0,0,.3), rgba(255,255,255,.4) 28%, rgba(255,255,255,0) 55%, rgba(0,0,0,.3)), var(--lenta);
+  box-shadow: 0 4px 7px #0004; }
+.bant { width: 180px; }
+.bant svg { overflow: visible; filter: drop-shadow(0 5px 4px #0005); }
+
+/* Кнопка повтора */
+.povtor { position: fixed; bottom: 20px; left: calc(50% - 28px); width: 56px; height: 56px; z-index: 10;
+  border-radius: 50%; border: 0; background: #fff; color: #26302b; font-size: 30px;
+  box-shadow: 0 4px 14px #0004; cursor: pointer; }
+.povtor[hidden] { display: none; }
+/* Декор на открытке */
+.ukras { position: absolute; width: 28%; transform: translate(-50%, -50%); pointer-events: none; }
+.pryamaya div.oblozhka::after, .kvadrat div.oblozhka::after { content: ""; position: absolute; inset: 10px;
+  border: 1px solid var(--lenta); opacity: .5; pointer-events: none; }
+#zagolovok, #pozhelanie { position: relative; z-index: 1; }
+/* Конфетти и гелевые цифры */
+.konfetti { width: 9px; height: 15px; }
+.cifry { font: 800 38px "Baloo 2", "Arial Rounded MT Bold", Arial, sans-serif; color: transparent;
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 3px 2px #0005); }
+/* Текст и декор внутри не выходят поверх обложки */
+.vnutri { isolation: isolate; }
+.otkrytka { width: min(80vw, 320px, 60vh); }
+.ukras { width: 32%; }
+.sneg { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #9cc3e0; }
+.podpis { position: fixed; right: 10px; bottom: 8px; font: italic 11px Georgia, serif;
+  color: #fff; opacity: .65; text-shadow: 0 0 3px #000; pointer-events: none; }
+.zvuk { position: fixed; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%;
+  border: 0; background: #ffffffb0; cursor: pointer; z-index: 10; }
+.zvuk[hidden] { display: none; }
+.kartinka { position: absolute; inset: 0; width: 100%; height: 100%; }
+.predmet { position: absolute; pointer-events: none; z-index: 2; }
+.predmet svg, .predmet img { display: block; width: 100%; }
+.lenta { z-index: 1; } .bant { z-index: 3; }
+#zagolovok, #pozhelanie { z-index: 4; }
+.foto img { aspect-ratio: 1; object-fit: cover; }
+.foto.polaroid { background: #fff; padding: 3% 3% 9%; box-shadow: 0 6px 14px #0005; }
+.foto.zolotaya { padding: 3px; border: 5px double #b8933d; background: #fff; box-shadow: 0 4px 10px #0004; }
+.foto.kruglaya img { border-radius: 50%; border: 4px solid #fff; box-shadow: 0 4px 12px #0005; }
+.foto.vsya { inset: 0; width: auto !important; transform: none !important; z-index: 0; }
+.foto.vsya img { height: 100%; aspect-ratio: auto; }
+</style>
+</head>
+<body>
+<div class="otkrytka" id="otkrytka">
+  <div class="vnutri">
+    <h1 id="zagolovok">С днём рождения!</h1>
+    <p id="pozhelanie">Пусть этот год подарит много радости.</p>
+  </div>
+  <div class="oblozhka">
+    <div class="lenta"></div>
+    <button class="bant" id="bant" aria-label="Открыть открытку">
+      <svg viewBox="0 0 150 105">
+        <defs>
+          <linearGradient id="blesk" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".45"/>
+            <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+          </linearGradient>
+          <path id="hvost" d="M68 45 C58 65 48 80 32 96 L48 92 L52 105 C66 88 76 68 82 48Z"/>
+          <path id="petlya" d="M72 40 C55 15 15 -5 6 18 C-2 40 10 68 30 66 C45 65 60 52 72 44Z"/>
+        </defs>
+        <use href="#hvost"/><use href="#hvost" fill="url(#blesk)"/>
+        <g transform="translate(150 0) scale(-1 1)"><use href="#hvost"/><use href="#hvost" fill="url(#blesk)"/></g>
+        <use href="#petlya"/><use href="#petlya" fill="url(#blesk)"/>
+        <g transform="translate(150 0) scale(-1 1)"><use href="#petlya"/><use href="#petlya" fill="url(#blesk)"/></g>
+        <path fill="#000" opacity=".3" d="M68 40 C50 25 25 18 22 30 C25 45 48 47 68 44Z M82 40 C100 25 125 18 128 30 C125 45 102 47 82 44Z"/>
+        <rect x="62" y="29" width="26" height="27" rx="9"/>
+        <rect x="62" y="29" width="26" height="27" rx="9" fill="url(#blesk)"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<button class="povtor" id="povtor" aria-label="Повторить" hidden>↻</button>
+<div class="podpis">by Вита Савицка</div>
+<button class="zvuk" id="zvukbtn" aria-label="Музыка" hidden>🔊</button>
+<script src="decor.js"></script>
+<script>
+// Читаем открытку из ссылки (короткой новой или старой длинной)
+let hvost = location.hash.slice(1);
+if (hvost.startsWith('k=')) {
+  const baity = atob(hvost.slice(2).replace(/-/g, '+').replace(/_/g, '/'));
+  hvost = JSON.parse(new TextDecoder().decode(Uint8Array.from(baity, b => b.charCodeAt(0))));
+}
+const dannye = new URLSearchParams(hvost);
+const otkrytka = document.getElementById('otkrytka');
+const stil = document.documentElement.style;
+
+// Готовые стили: обложка, цвет текста, шрифт
+const stili = {
+  rozhdenie: ['#fff4d6', '#4a2d5c', '"Trebuchet MS", sans-serif'],
+  svadba:    ['#fbf8f2', '#6b5a3a', '"Palatino Linotype", Palatino, serif'],
+  romantika: ['#ffe4e8', '#7a1f3d', 'Georgia, serif'],
+  novyi:     ['#163b31', '#173a30', '"Playfair Display", serif']
+};
+const vybran = stili[dannye.get('s')];
+if (vybran) {
+  stil.setProperty('--oblozhka', vybran[0]);
+  stil.setProperty('--tekst', vybran[1]);
+  stil.setProperty('--shrift', vybran[2]);
+}
+if (dannye.has('z')) document.getElementById('zagolovok').textContent = dannye.get('z');
+if (dannye.has('p')) document.getElementById('pozhelanie').textContent = dannye.get('p');
+if (dannye.has('c')) stil.setProperty('--lenta', dannye.get('c'));
+if (dannye.get('f')) otkrytka.classList.add(dannye.get('f'));
+if (dannye.get('bg') === 'svoy') document.body.style.background = dannye.get('bgc');
+else if (dannye.get('bg')) document.body.classList.add(dannye.get('bg'));
+
+// Шрифт заголовка
+const shrifty = {
+  georgia: 'Georgia, serif', arial: 'Arial, sans-serif', playfair: '"Playfair Display", serif',
+  caveat: 'Caveat, cursive', marck: '"Marck Script", cursive', lobster: 'Lobster, cursive'
+};
+if (shrifty[dannye.get('tf')]) document.getElementById('zagolovok').style.fontFamily = shrifty[dannye.get('tf')];
+
+// Шрифт пожелания: если не выбран отдельно, берём как у заголовка
+const pf = dannye.get('pf') || dannye.get('tf');
+if (shrifty[pf]) {
+  const tekst = document.getElementById('pozhelanie');
+  tekst.style.fontFamily = shrifty[pf];
+  if (pf === 'caveat' || pf === 'marck') tekst.style.fontSize = '1.3em';
+}
+
+// ===== Свой цвет открытки =====
+if (dannye.get('ob')) stil.setProperty('--oblozhka', dannye.get('ob'));
+const vn = dannye.get('vn');
+if (vn) {
+  const vnutri = document.querySelector('.vnutri');
+  vnutri.style.background = vn;
+  // На тёмном фоне делаем текст белым, чтобы он читался
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(vn.slice(i, i + 2), 16));
+  if (r * 0.3 + g * 0.6 + b * 0.1 < 130) vnutri.style.color = '#fff';
+}
+
+// Свой цвет текста
+for (const [kluch, id] of [['tc', 'zagolovok'], ['pc', 'pozhelanie']])
+  if (dannye.get(kluch)) document.getElementById(id).style.color = dannye.get(kluch);
+
+// ===== Декор спереди и внутри =====
+const forma = dannye.get('f');
+const mesta = forma === 'krug' ? [[28,19],[72,19],[28,81],[72,81]]
+  : forma === 'serdce' ? [[24,18],[76,18],[39,75],[61,75]]
+  : [[17,13],[83,13],[17,87],[83,87]];
+if (risunki[dannye.get('d')]) {
+  document.querySelectorAll('.vnutri, .oblozhka').forEach(storona => {
+    for (const [x, y] of mesta) storona.insertAdjacentHTML('afterbegin',
+      `<svg class="ukras" style="left:${x}%; top:${y}%" viewBox="0 0 100 100">${risunki[dannye.get('d')]}</svg>`);
+  });
+}
+
+// ===== Картинка, свободный декор, фото, место банта и текста =====
+const pered = document.querySelector('.oblozhka');
+if (oblozhki[dannye.get('k')]) pered.insertAdjacentHTML('afterbegin',
+  `<svg class="kartinka" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${oblozhki[dannye.get('k')]}</svg>`);
+JSON.parse(dannye.get('dk') || '[]').forEach(([storona, kod, x, y, razmer, ugol], i) => {
+  const el = document.createElement('div');
+  el.className = 'predmet';
+  el.dataset.i = i;
+  el.style.cssText = `left:${Number(x)}%; top:${Number(y)}%; width:${Number(razmer)}%; transform:translate(-50%,-50%) rotate(${Number(ugol)}deg)`;
+  if (kod === 'foto') {
+    const imya = dannye.get('ph') || '';
+    if (!/^foto-\d+\.jpg$/.test(imya)) return;
+    el.className += ' foto ' + (dannye.get('pr') || 'polaroid');
+    const img = new Image();
+    let proba = null;
+    try { if (location.search.includes('v=')) proba = localStorage.getItem(imya); } catch (e) {}
+    img.src = proba || imya;
+    el.appendChild(img);
+  } else if (risunki[kod]) el.innerHTML = `<svg viewBox="0 0 100 100" overflow="visible">${risunki[kod]}</svg>`;
+  document.querySelector(storona === 'v' ? '.vnutri' : '.oblozhka').appendChild(el);
+});
+if (dannye.get('by')) {
+  const y = Number(dannye.get('by'));
+  document.querySelector('.lenta').style.top = `calc(${y}% - 16px)`;
+  document.getElementById('bant').style.top = y + '%';
+}
+for (const [kluch, id] of [['t1', 'zagolovok'], ['t2', 'pozhelanie']]) {
+  const [x, y] = (dannye.get(kluch) || '0,0').split(',').map(Number);
+  Object.assign(document.getElementById(id).style, { left: x + '%', top: y + '%' });
+}
+
+// ===== Мелодии (играет сам браузер, файлы не нужны) =====
+const melodii = {
+  birthday: 'G4.75 G4.25 A4:1 G4:1 C5:1 B4:2 G4.75 G4.25 A4:1 G4:1 D5:1 C5:2 G4.75 G4.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5.75 F5.25 E5:1 C5:1 D5:1 C5:2',
+  svadba: 'G4:1 C5.75 C5.25 C5:2 G4:1 D5.75 B4.25 C5:2 G4:1 C5.75 F5.25 F5:1 E5.75 D5.25 C5:1 B4.75 C5.25 D5:2',
+  romantika: 'E5.5 D#5.5 E5.5 D#5.5 E5.5 B4.5 D5.5 C5.5 A4:1.5 C4.5 E4.5 A4.5 B4:1.5 E4.5 G#4.5 B4.5 C5:2',
+  prazdnik: 'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5.5 E5:4 F5:1 F5:1 F5:1.5 F5.5 F5:1 E5:1 E5:1 E5.5 E5.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2'
+};
+const noty = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+let zvuk;
+let tiho = false, konec;
+const knopka = document.getElementById('zvukbtn');
+knopka.hidden = !melodii[dannye.get('m')];
+function stop() {
+  clearTimeout(konec);
+  if (zvuk) zvuk.close();
+  zvuk = null;
+  knopka.textContent = '🔇';
+}
+knopka.addEventListener('click', function () {
+  tiho = !!zvuk;
+  if (tiho) stop(); else igrat(dannye.get('m'));
+});
+function igrat(imya) {
+  if (!melodii[imya] || tiho) return;
+  stop();
+  knopka.textContent = '🔊';
+  zvuk = new (window.AudioContext || window.webkitAudioContext)();
+  let t = zvuk.currentTime + 0.1;
+  for (const chast of melodii[imya].split(' ')) {
+    const [, n, diez, oktava, dolya] = chast.match(/([A-G])(#?)(\d):?([\d.]+)/);
+    const midi = 12 * (Number(oktava) + 1) + noty[n] + (diez ? 1 : 0);
+    const dlina = Number(dolya) * 0.45;
+    const o = zvuk.createOscillator(), g = zvuk.createGain();
+    o.type = 'triangle';
+    o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.25, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dlina);
+    o.connect(g).connect(zvuk.destination);
+    o.start(t); o.stop(t + dlina);
+    t += dlina;
+  }
+  konec = setTimeout(stop, (t - zvuk.currentTime) * 1000);
+}
+
+function posypat(vid) {
+  for (let i = 0; i < 45; i++) {
+    const ch = document.createElement('div');
+    ch.className = 'chastica ' + vid;
+    if (vid === 'serdechko') ch.textContent = '♥';
+    if (vid === 'konfetti') ch.style.background = ['#e8556d', '#f6c945', '#5aa9e6', '#7bc47f', '#b57edc'][i % 5];
+    if (vid === 'cifry') {
+      if (i >= 22) { break; }
+      ch.textContent = dannye.get('n') || '18';
+      ch.style.background = `radial-gradient(circle at 30% 30%, #fff 0 6%, transparent 28%), ${dannye.get('nc') || '#e3b23c'}`;
+      ch.style.webkitBackgroundClip = ch.style.backgroundClip = 'text';
+    }
+    ch.style.left = Math.random() * 95 + 'vw';
+    document.body.appendChild(ch);
+    ch.animate(
+      [{ transform: 'translate(0, 0) rotate(0deg)' },
+       { transform: `translate(${Math.random() * 120 - 60}px, 112vh) rotate(${Math.random() * 720}deg)` }],
+      { duration: 3500 + Math.random() * 3000, delay: Math.random() * 1500, fill: 'backwards' }
+    ).onfinish = () => ch.remove();
+  }
+}
+
+const povtor = document.getElementById('povtor');
+let taimery = [];
+
+function otkryt() {
+  otkrytka.classList.add('otkryto');
+  igrat(dannye.get('m'));
+  const vid = dannye.get('e');
+  if (vid) taimery.push(setTimeout(() => posypat(vid), 900));
+  taimery.push(setTimeout(() => povtor.hidden = false, 2200));
+}
+document.getElementById('bant').addEventListener('click', otkryt);
+
+// Повтор: закрываем открытку и открываем заново
+povtor.addEventListener('click', function () {
+  taimery.forEach(clearTimeout);
+  taimery = [];
+  povtor.hidden = true;
+  document.querySelectorAll('.chastica').forEach(ch => ch.remove());
+  otkrytka.classList.remove('otkryto');
+  taimery.push(setTimeout(otkryt, 2300));
+});
+</script>
+</body>
+</html>
